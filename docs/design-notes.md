@@ -45,7 +45,17 @@ Running log of design decisions, known limitations and findings. The README summ
   repeat the mistake daily. Motivated by a CI run where 17 of 28 scenarios hit the Groq
   tokens-per-day limit. In CI the cache is restored/saved separately (`if: always()`), because
   the e2e job fails by design when it finds bugs. Next step (stage D): approved plans in the repo.
-
+- **One contract, three uses.** The target's OpenAPI 3.1 document is the documentation, the
+  planner's API context and the executable validation (JSON Schema 2020-12 via `jsonschema`).
+  Contract names come from `components/schemas`, checked by a semantic planner rule. It replaced
+  a markdown contract plus a Pydantic copy that could drift apart.
+  - **Approved plans (human in the loop).** `run --record` writes passing / product_bug plans to
+  `targets/<name>/plans/`; reviewing the diff and committing it is the approval. Lookup order:
+  approved → cache → LLM; every result records its `plan_source`. Approved plans are pinned to a
+  hash of their scenario (a spec change makes them stale) but not to the prompt: what a human
+  approved does not depend on the LLM. They may cover product_bug scenarios, which the cache
+  never does.
+  
 ## Known limitations
 
 - A removed element and a wrong locator look the same ("no elements"): classified as

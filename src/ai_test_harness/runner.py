@@ -4,6 +4,7 @@ import os
 import time
 from pathlib import Path
 
+from ai_test_harness.approved_plans import RECORDABLE_OUTCOMES, PlanStore
 from ai_test_harness.contracts import ContractSet
 from ai_test_harness.graph import build_graph
 from ai_test_harness.llm import LLMChainError
@@ -44,6 +45,8 @@ def run_scenarios(
     scenarios: list[Scenario],
     infra_retry_delay_s: float,
     cache: PlanCache | None = None,
+    store: PlanStore | None = None,
+    record: bool = False,
 ) -> list[dict]:
     """Run every scenario; retry ONCE, after a delay, only transient infra errors.
     Product bugs and test defects are never retried: retrying a real bug until it
@@ -73,10 +76,30 @@ def run_scenarios(
         for scenario, final in zip(scenarios, finals, strict=True):
             if final["verdict"].outcome == "pass" and final.get("plan") is not None:
                 cache.put(scenario, final["plan"])
+    if record and store is not None:
+        recorded = 0
+        for scenario, final in zip(scenarios, finals, strict=True):
+            plan = final.get("plan")
+            # Approved plans are already in the repo: re-recording them would be noise.
+            if (
+                plan is not None
+                and final["verdict"].outcome in RECORDABLE_OUTCOMES
+                and final.get("plan_source") != "approved"
+            ):
+                store.record(
+                    scenario, plan, final["verdict"].outcome, final.get("plan_source")
+                )
+                recorded += 1
+        print(
+            f"Recorded {recorded} plan(s) in {store.directory}: "
+            "review them with `git diff`, commit them to approve"
+        )
     return finals
 
 
-def run_specs(target: Target, only: str | None = None) -> list[dict]:
+def run_specs(
+    target: Target, only: str | None = None, record: bool = False
+) -> list[dict]:
     cache_root = os.getenv("PLAN_CACHE_DIR", ".plan-cache")  # empty string disables it
     cache = (
         PlanCache(Path(cache_root) / target.name, planner_fingerprint(target))
@@ -92,12 +115,22 @@ def run_specs(target: Target, only: str | None = None) -> list[dict]:
         reports_dir=Path(os.getenv("REPORTS_DIR", "reports")) / target.name,
         contracts=contracts,
     )
-    planner = make_planner(cache=cache, target=target, contracts=contracts)
+    store = PlanStore(target.plans_dir)
+    planner = make_planner(
+        cache=cache, target=target, contracts=contracts, approved=store
+    )
     graph = build_graph(planner, executor, evaluator)
     scenarios = [s for s in load_specs(target.specs_dir) if not only or only in s.id]
     # Default 60 s: Groq's tokens-per-minute window resets every minute.
     delay = float(os.getenv("INFRA_RETRY_DELAY_S", "60"))
-    return run_scenarios(graph, scenarios, infra_retry_delay_s=delay, cache=cache)
+    return run_scenarios(
+        graph,
+        scenarios,
+        infra_retry_delay_s=delay,
+        cache=cache,
+        store=store,
+        record=record,
+    )
 
 
 OUTCOME_ICONS = {
@@ -118,16 +151,18 @@ def write_github_summary(
     lines = [
         f"## {title}",
         "",
-        "| | Scenario | Outcome | Attempts |",
-        "|---|---|---|---|",
+        "| | Scenario | Outcome | Attempts | Plan |",
+        "|---|---|---|---|---|",
     ]
     for final in finals:
         verdict = final["verdict"]
         retried = " (retried after infra_error)" if final.get("infra_retried") else ""
         lines.append(
             f"| {OUTCOME_ICONS[verdict.outcome]} | `{verdict.scenario_id}` "
-            f"| {verdict.outcome}{retried} | {final['attempts']} |"
+            f"| {verdict.outcome}{retried} | {final['attempts']} "
+            f"| {final.get('plan_source') or '—'} |"
         )
+
     failures = [f for f in finals if f["verdict"].outcome != "pass"]
     if failures:
         lines += ["", "### Failures", ""]

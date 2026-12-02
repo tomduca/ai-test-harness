@@ -1,3 +1,4 @@
+from ai_test_harness.approved_plans import PlanStore
 from ai_test_harness.llm import LLMChainError
 from ai_test_harness.plan_cache import PlanCache
 from ai_test_harness.runner import run_scenarios
@@ -48,14 +49,21 @@ class ExhaustedGraph:
 class PlanningGraph:
     """Returns a plan and a fixed outcome, like a full graph run."""
 
-    def __init__(self, outcome):
+    def __init__(self, outcome, plan_source="llm:fake"):
         self.outcome = outcome
+        self.plan_source = plan_source
 
     def invoke(self, state):
         scenario_id = state["scenario"].id
         plan = TestPlan(scenario_id=scenario_id, actions=[Goto(path="/", step=0)])
         verdict = Verdict(scenario_id=scenario_id, outcome=self.outcome, reason="fake")
-        return {**state, "attempts": 1, "plan": plan, "verdict": verdict}
+        return {
+            **state,
+            "attempts": 1,
+            "plan": plan,
+            "plan_source": self.plan_source,
+            "verdict": verdict,
+        }
 
 
 def test_infra_errors_are_retried_once():
@@ -104,3 +112,30 @@ def test_product_bug_plans_are_not_cached(tmp_path):
         PlanningGraph("product_bug"), [scenario(0)], infra_retry_delay_s=0, cache=cache
     )
     assert cache.get(scenario(0)) is None
+
+
+def record_with(tmp_path, graph):
+    store = PlanStore(tmp_path)
+    run_scenarios(graph, [scenario(0)], infra_retry_delay_s=0, store=store, record=True)
+    return store.get(scenario(0))[0]
+
+
+def test_record_writes_passing_and_product_bug_plans(tmp_path):
+    assert record_with(tmp_path / "a", PlanningGraph("pass")) is not None
+    assert record_with(tmp_path / "b", PlanningGraph("product_bug")) is not None
+
+
+def test_record_skips_test_defects(tmp_path):
+    assert record_with(tmp_path, PlanningGraph("test_defect")) is None
+
+
+def test_approved_plans_are_not_re_recorded(tmp_path):
+    assert record_with(tmp_path, PlanningGraph("pass", plan_source="approved")) is None
+
+
+def test_nothing_is_written_without_record(tmp_path):
+    store = PlanStore(tmp_path)
+    run_scenarios(
+        PlanningGraph("pass"), [scenario(0)], infra_retry_delay_s=0, store=store
+    )
+    assert store.get(scenario(0)) == (None, None)

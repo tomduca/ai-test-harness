@@ -11,6 +11,7 @@ from ai_test_harness.schemas.scenario import Scenario
 class ScenarioState(TypedDict):
     scenario: Scenario
     plan: TestPlan | None
+    plan_source: str | None  # "approved", "cache" or "llm:<model>"
     execution: ExecutionResult | None
     verdict: Verdict | None
     attempts: int
@@ -22,6 +23,7 @@ def initial_state(scenario: Scenario) -> ScenarioState:
     return {
         "scenario": scenario,
         "plan": None,
+        "plan_source": None,
         "execution": None,
         "verdict": None,
         "attempts": 0,

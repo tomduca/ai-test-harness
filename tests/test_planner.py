@@ -1,5 +1,6 @@
 import pytest
 
+from ai_test_harness.approved_plans import PlanStore
 from ai_test_harness.contracts import ContractSet
 from ai_test_harness.nodes.planner import (
     MAX_SELF_CORRECTIONS,
@@ -266,3 +267,36 @@ def test_an_unknown_contract_is_a_problem():
     )
     problems = find_plan_problems(plan, SCENARIO, contracts)
     assert "unknown contracts at steps [1]; available: ['QsoLookup']" in problems
+
+
+def test_an_approved_plan_wins_over_cache_and_llm(tmp_path):
+    store = PlanStore(tmp_path / "plans")
+    store.record(SCENARIO, GOOD_PLAN, "product_bug", "llm:fake")
+    cache = PlanCache(tmp_path / "cache", fingerprint="v1")
+    cache.put(SCENARIO, PARTIAL_PLAN)
+    llm = FakeLLM(GOOD_PLAN)
+
+    result = make_planner(llm, cache=cache, approved=store)(initial_state(SCENARIO))
+    assert llm.calls == []
+    assert result["plan_source"] == "approved"
+    assert result["plan"].actions == GOOD_PLAN.actions
+
+
+def test_a_stale_approved_plan_falls_back_with_a_warning(tmp_path):
+    store = PlanStore(tmp_path)
+    store.record(SCENARIO, GOOD_PLAN, "pass", None)
+    edited = SCENARIO.model_copy(update={"name": "Menu, edited"})
+    llm = FakeLLM(GOOD_PLAN)
+
+    result = make_planner(llm, approved=store)(initial_state(edited))
+    assert len(llm.calls) == 1
+    assert result["plan_source"].startswith("llm:")
+    assert any("stale" in line for line in result["log"])
+
+
+def test_retries_never_use_the_approved_plan(tmp_path):
+    store = PlanStore(tmp_path)
+    store.record(SCENARIO, GOOD_PLAN, "pass", None)
+    llm = FakeLLM(GOOD_PLAN)
+    make_planner(llm, approved=store)({**initial_state(SCENARIO), "attempts": 1})
+    assert len(llm.calls) == 1

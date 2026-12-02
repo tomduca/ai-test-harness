@@ -26,6 +26,11 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument(
         "--only", default="", help="run only scenarios whose id contains this"
     )
+    run.add_argument(
+        "--record",
+        action="store_true",
+        help="write passing / product_bug plans to the target's plans/ (commit them to approve)",
+    )
 
     scenarios = commands.add_parser(
         "scenarios", help="list a target's scenarios (no LLM)"
@@ -40,8 +45,10 @@ def _print_results(finals: list[dict]) -> None:
     for final in finals:
         verdict = final["verdict"]
         retried = ", retried after infra_error" if final.get("infra_retried") else ""
+        source = f", plan: {final['plan_source']}" if final.get("plan_source") else ""
         print(
-            f"{verdict.outcome:12} {verdict.scenario_id}  (attempts: {final['attempts']}{retried})"
+            f"{verdict.outcome:12} {verdict.scenario_id}  "
+            f"(attempts: {final['attempts']}{source}{retried})"
         )
         if verdict.outcome != "pass":
             reason = verdict.reason[:1000].replace("\n", "\n             ")
@@ -68,7 +75,7 @@ def main(argv: list[str] | None = None) -> int:
                 print(scenario.id)
             return 0
 
-        finals = run_specs(target, only=args.only or None)
+        finals = run_specs(target, only=args.only or None, record=args.record)
     except (TargetError, SpecError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2  # usage/configuration error, like argparse itself

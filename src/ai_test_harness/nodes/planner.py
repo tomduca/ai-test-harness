@@ -7,6 +7,7 @@ from collections.abc import Callable
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from langchain_core.runnables import Runnable
 
+from ai_test_harness.approved_plans import PlanStore
 from ai_test_harness.contracts import ContractSet
 from ai_test_harness.llm import get_llm
 from ai_test_harness.plan_cache import PlanCache
@@ -195,26 +196,43 @@ def make_planner(
     cache: PlanCache | None = None,
     target: Target | None = None,
     contracts: ContractSet | None = None,
+    approved: PlanStore | None = None,
 ) -> Callable[[ScenarioState], dict]:
     def planner(state: ScenarioState) -> dict:
         scenario = state["scenario"]
+        log: list[str] = []
 
-        # First attempt: reuse a proven plan if the scenario and the planner are unchanged.
-        # Retries (after a test_defect) always go to the LLM, with the feedback.
-        if cache is not None and state["attempts"] == 0:
-            cached = cache.get(scenario)
-            if cached is not None and not find_plan_problems(
-                cached, scenario, contracts
-            ):
-                return {
-                    "plan": cached.model_copy(update={"scenario_id": scenario.id}),
-                    "attempts": 1,
-                    "log": ["planner: attempt 1, cached plan (no LLM call)"],
-                }
+        def reuse(plan: TestPlan, source: str, label: str) -> dict:
+            log.append(f"planner: attempt 1, {label} (no LLM call)")
+            return {
+                "plan": plan.model_copy(update={"scenario_id": scenario.id}),
+                "plan_source": source,
+                "attempts": 1,
+                "log": log,
+            }
+
+        # First attempt only: a human-approved plan, then a proven cached plan, then the LLM.
+        # Retries (after a test_defect) always go to the LLM, with the evaluator's feedback.
+        if state["attempts"] == 0:
+            if approved is not None:
+                plan, warning = approved.get(scenario)
+                if warning:
+                    log.append(f"planner: WARNING {warning}")
+                if plan is not None:
+                    if not (problems := find_plan_problems(plan, scenario, contracts)):
+                        return reuse(plan, "approved", "approved plan")
+                    log.append(
+                        f"planner: WARNING approved plan breaks current rules: {problems}"
+                    )
+            if cache is not None:
+                cached = cache.get(scenario)
+                if cached is not None and not find_plan_problems(
+                    cached, scenario, contracts
+                ):
+                    return reuse(cached, "cache", "cached plan")
 
         structured_llm = llm or get_llm(TestPlan)
         messages = build_messages(state, target)
-        log = []
 
         for corrections in range(MAX_SELF_CORRECTIONS + 1):
             plan = structured_llm.invoke(messages)
@@ -246,6 +264,11 @@ def make_planner(
             f"planner: attempt {attempt}, {len(plan.actions)} actions, "
             f"{corrections} self-corrections, model={model}"
         )
-        return {"plan": plan, "attempts": attempt, "log": log}
+        return {
+            "plan": plan,
+            "plan_source": f"llm:{model}",
+            "attempts": attempt,
+            "log": log,
+        }
 
     return planner
