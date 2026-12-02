@@ -1,0 +1,35 @@
+{
+  "scenario_id": "qso_lookup::an-invalid-callsign-is-rejected[1]",
+  "scenario_hash": "265582e7c0524db3",
+  "recorded_outcome": "pass",
+  "recorded_by": "llm:groq:openai/gpt-oss-120b",
+  "plan": {
+    "scenario_id": "qso_lookup::an-invalid-callsign-is-rejected[1]",
+    "actions": [
+      {
+        "step": 0,
+        "action": "api_get",
+        "path": "/api/qso",
+        "params": [
+          {
+            "name": "call",
+            "value": "!!bad"
+          }
+        ]
+      },
+      {
+        "step": 1,
+        "action": "expect_status",
+        "status": 400
+      },
+      {
+        "step": 2,
+        "action": "expect_json",
+        "field": "error",
+        "op": "equals",
+        "value": "invalid_callsign",
+        "item_field": null
+      }
+    ]
+  }
+}

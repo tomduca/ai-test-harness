@@ -1,0 +1,42 @@
+{
+  "scenario_id": "qso_lookup::filtering-by-a-band-without-qsos-reports-the-station-as-not-found",
+  "scenario_hash": "36cc9a8c0f8566be",
+  "recorded_outcome": "pass",
+  "recorded_by": "llm:groq:openai/gpt-oss-120b",
+  "plan": {
+    "scenario_id": "qso_lookup::filtering-by-a-band-without-qsos-reports-the-station-as-not-found",
+    "actions": [
+      {
+        "step": 0,
+        "action": "api_get",
+        "path": "/api/qso",
+        "params": [
+          {
+            "name": "call",
+            "value": "LU3MRP"
+          },
+          {
+            "name": "band",
+            "value": "20m"
+          }
+        ]
+      },
+      {
+        "step": 1,
+        "action": "expect_json",
+        "field": "found",
+        "op": "equals",
+        "value": false,
+        "item_field": null
+      },
+      {
+        "step": 2,
+        "action": "expect_json",
+        "field": "qsos",
+        "op": "empty",
+        "value": null,
+        "item_field": null
+      }
+    ]
+  }
+}

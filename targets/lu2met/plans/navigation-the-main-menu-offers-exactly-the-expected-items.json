@@ -1,0 +1,39 @@
+{
+  "scenario_id": "navigation::the-main-menu-offers-exactly-the-expected-items",
+  "scenario_hash": "142a24ee231b315d",
+  "recorded_outcome": "product_bug",
+  "recorded_by": "llm:groq:openai/gpt-oss-120b",
+  "plan": {
+    "scenario_id": "navigation::the-main-menu-offers-exactly-the-expected-items",
+    "actions": [
+      {
+        "step": 0,
+        "action": "goto",
+        "path": "/"
+      },
+      {
+        "step": 1,
+        "action": "expect_items",
+        "locator": {
+          "role": "link",
+          "name": null,
+          "text": null,
+          "label": null,
+          "css": null,
+          "exact": false,
+          "within": {
+            "role": "navigation",
+            "name": null
+          }
+        },
+        "items": [
+          "Proyectos",
+          "En el aire",
+          "QSOs",
+          "Taller",
+          "Directorio"
+        ]
+      }
+    ]
+  }
+}

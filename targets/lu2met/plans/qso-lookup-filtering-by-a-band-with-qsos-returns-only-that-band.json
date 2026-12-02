@@ -1,0 +1,52 @@
+{
+  "scenario_id": "qso_lookup::filtering-by-a-band-with-qsos-returns-only-that-band",
+  "scenario_hash": "5f8d31ff823e1768",
+  "recorded_outcome": "pass",
+  "recorded_by": "llm:groq:openai/gpt-oss-120b",
+  "plan": {
+    "scenario_id": "qso_lookup::filtering-by-a-band-with-qsos-returns-only-that-band",
+    "actions": [
+      {
+        "step": 0,
+        "action": "api_get",
+        "path": "/api/qso",
+        "params": [
+          {
+            "name": "call",
+            "value": "LU3MRP"
+          },
+          {
+            "name": "band",
+            "value": "2m"
+          }
+        ]
+      },
+      {
+        "step": 1,
+        "action": "expect_status",
+        "status": 200
+      },
+      {
+        "step": 1,
+        "action": "expect_contract",
+        "contract": "QsoLookup"
+      },
+      {
+        "step": 1,
+        "action": "expect_json",
+        "field": "found",
+        "op": "equals",
+        "value": true,
+        "item_field": null
+      },
+      {
+        "step": 2,
+        "action": "expect_json",
+        "field": "qsos",
+        "op": "all_items_have",
+        "value": "2m",
+        "item_field": "band"
+      }
+    ]
+  }
+}

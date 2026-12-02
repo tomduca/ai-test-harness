@@ -1,0 +1,45 @@
+{
+  "scenario_id": "navigation::each-menu-item-takes-the-visitor-to-its-content[5]",
+  "scenario_hash": "3b5cd599060900e0",
+  "recorded_outcome": "pass",
+  "recorded_by": "llm:groq:openai/gpt-oss-120b",
+  "plan": {
+    "scenario_id": "navigation::each-menu-item-takes-the-visitor-to-its-content[5]",
+    "actions": [
+      {
+        "step": 0,
+        "action": "goto",
+        "path": "/"
+      },
+      {
+        "step": 1,
+        "action": "click",
+        "locator": {
+          "role": "link",
+          "name": "Directorio",
+          "text": null,
+          "label": null,
+          "css": null,
+          "exact": false,
+          "within": {
+            "role": "navigation",
+            "name": null
+          }
+        }
+      },
+      {
+        "step": 2,
+        "action": "expect_visible",
+        "locator": {
+          "role": "heading",
+          "name": "Directorio",
+          "text": null,
+          "label": null,
+          "css": null,
+          "exact": false,
+          "within": null
+        }
+      }
+    ]
+  }
+}

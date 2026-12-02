@@ -1,0 +1,24 @@
+{
+  "scenario_id": "navigation::the-home-page-loads-cleanly",
+  "scenario_hash": "2e470c197af29672",
+  "recorded_outcome": "pass",
+  "recorded_by": "llm:groq:openai/gpt-oss-120b",
+  "plan": {
+    "scenario_id": "navigation::the-home-page-loads-cleanly",
+    "actions": [
+      {
+        "step": 0,
+        "action": "goto",
+        "path": "/"
+      },
+      {
+        "step": 1,
+        "action": "expect_no_console_errors"
+      },
+      {
+        "step": 2,
+        "action": "expect_images_loaded"
+      }
+    ]
+  }
+}

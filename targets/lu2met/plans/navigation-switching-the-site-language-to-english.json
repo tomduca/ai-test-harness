@@ -1,0 +1,57 @@
+{
+  "scenario_id": "navigation::switching-the-site-language-to-english",
+  "scenario_hash": "de0ab972d78ac897",
+  "recorded_outcome": "product_bug",
+  "recorded_by": "llm:groq:openai/gpt-oss-120b",
+  "plan": {
+    "scenario_id": "navigation::switching-the-site-language-to-english",
+    "actions": [
+      {
+        "step": 0,
+        "action": "goto",
+        "path": "/"
+      },
+      {
+        "step": 1,
+        "action": "click",
+        "locator": {
+          "role": "link",
+          "name": "EN",
+          "text": null,
+          "label": null,
+          "css": null,
+          "exact": false,
+          "within": null
+        }
+      },
+      {
+        "step": 2,
+        "action": "expect_url_path",
+        "path": "/en/"
+      },
+      {
+        "step": 3,
+        "action": "expect_items",
+        "locator": {
+          "role": "link",
+          "name": null,
+          "text": null,
+          "label": null,
+          "css": null,
+          "exact": false,
+          "within": {
+            "role": "navigation",
+            "name": null
+          }
+        },
+        "items": [
+          "Projects",
+          "On the air",
+          "QSOs",
+          "Workshop",
+          "Directory"
+        ]
+      }
+    ]
+  }
+}

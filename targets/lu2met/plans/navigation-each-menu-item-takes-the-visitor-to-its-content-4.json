@@ -1,0 +1,45 @@
+{
+  "scenario_id": "navigation::each-menu-item-takes-the-visitor-to-its-content[4]",
+  "scenario_hash": "2bba93df58edfd51",
+  "recorded_outcome": "pass",
+  "recorded_by": "llm:groq:openai/gpt-oss-120b",
+  "plan": {
+    "scenario_id": "navigation::each-menu-item-takes-the-visitor-to-its-content[4]",
+    "actions": [
+      {
+        "step": 0,
+        "action": "goto",
+        "path": "/"
+      },
+      {
+        "step": 1,
+        "action": "click",
+        "locator": {
+          "role": "link",
+          "name": "Taller",
+          "text": null,
+          "label": null,
+          "css": null,
+          "exact": false,
+          "within": {
+            "role": "navigation",
+            "name": null
+          }
+        }
+      },
+      {
+        "step": 2,
+        "action": "expect_visible",
+        "locator": {
+          "role": "heading",
+          "name": "El taller",
+          "text": null,
+          "label": null,
+          "css": null,
+          "exact": false,
+          "within": null
+        }
+      }
+    ]
+  }
+}

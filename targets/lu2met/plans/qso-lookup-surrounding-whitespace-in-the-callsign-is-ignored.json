@@ -1,0 +1,38 @@
+{
+  "scenario_id": "qso_lookup::surrounding-whitespace-in-the-callsign-is-ignored",
+  "scenario_hash": "5243d2fe2e5c1f5f",
+  "recorded_outcome": "pass",
+  "recorded_by": "llm:groq:openai/gpt-oss-120b",
+  "plan": {
+    "scenario_id": "qso_lookup::surrounding-whitespace-in-the-callsign-is-ignored",
+    "actions": [
+      {
+        "step": 0,
+        "action": "api_get",
+        "path": "/api/qso",
+        "params": [
+          {
+            "name": "call",
+            "value": " LU3MRP "
+          }
+        ]
+      },
+      {
+        "step": 1,
+        "action": "expect_json",
+        "field": "found",
+        "op": "equals",
+        "value": true,
+        "item_field": null
+      },
+      {
+        "step": 2,
+        "action": "expect_json",
+        "field": "call",
+        "op": "equals",
+        "value": "LU3MRP",
+        "item_field": null
+      }
+    ]
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "scenario_id": "qso_lookup::lookup-responses-follow-the-qso-lookup-contract[1]",
+  "scenario_hash": "7e23c4b30039c3ac",
+  "recorded_outcome": "pass",
+  "recorded_by": "llm:groq:openai/gpt-oss-120b",
+  "plan": {
+    "scenario_id": "qso_lookup::lookup-responses-follow-the-qso-lookup-contract[1]",
+    "actions": [
+      {
+        "step": 0,
+        "action": "api_get",
+        "path": "/api/qso",
+        "params": [
+          {
+            "name": "call",
+            "value": "LU3MRP"
+          }
+        ]
+      },
+      {
+        "step": 1,
+        "action": "expect_status",
+        "status": 200
+      },
+      {
+        "step": 2,
+        "action": "expect_contract",
+        "contract": "QsoLookup"
+      }
+    ]
+  }
+}

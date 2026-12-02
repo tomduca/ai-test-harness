@@ -1,0 +1,38 @@
+{
+  "scenario_id": "qso_lookup::the-log-data-is-kept-up-to-date",
+  "scenario_hash": "b15ea1cd11f5f4d1",
+  "recorded_outcome": "pass",
+  "recorded_by": "llm:groq:openai/gpt-oss-120b",
+  "plan": {
+    "scenario_id": "qso_lookup::the-log-data-is-kept-up-to-date",
+    "actions": [
+      {
+        "step": 0,
+        "action": "api_get",
+        "path": "/api/health",
+        "params": []
+      },
+      {
+        "step": 1,
+        "action": "expect_status",
+        "status": 200
+      },
+      {
+        "step": 2,
+        "action": "expect_json",
+        "field": "status",
+        "op": "equals",
+        "value": "ok",
+        "item_field": null
+      },
+      {
+        "step": 3,
+        "action": "expect_json",
+        "field": "last_sync",
+        "op": "younger_than_hours",
+        "value": 48,
+        "item_field": null
+      }
+    ]
+  }
+}

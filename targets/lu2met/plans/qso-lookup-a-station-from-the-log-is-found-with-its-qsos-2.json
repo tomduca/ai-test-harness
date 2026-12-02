@@ -1,0 +1,43 @@
+{
+  "scenario_id": "qso_lookup::a-station-from-the-log-is-found-with-its-qsos[2]",
+  "scenario_hash": "20237f3522d1bf64",
+  "recorded_outcome": "pass",
+  "recorded_by": "llm:groq:openai/gpt-oss-120b",
+  "plan": {
+    "scenario_id": "qso_lookup::a-station-from-the-log-is-found-with-its-qsos[2]",
+    "actions": [
+      {
+        "step": 0,
+        "action": "api_get",
+        "path": "/api/qso",
+        "params": [
+          {
+            "name": "call",
+            "value": "ES5NC"
+          }
+        ]
+      },
+      {
+        "step": 1,
+        "action": "expect_status",
+        "status": 200
+      },
+      {
+        "step": 2,
+        "action": "expect_json",
+        "field": "found",
+        "op": "equals",
+        "value": true,
+        "item_field": null
+      },
+      {
+        "step": 3,
+        "action": "expect_json",
+        "field": "qsos",
+        "op": "not_empty",
+        "value": null,
+        "item_field": null
+      }
+    ]
+  }
+}
