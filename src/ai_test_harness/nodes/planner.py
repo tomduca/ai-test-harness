@@ -37,6 +37,19 @@ REPEATABLE_ROLES = {
 }
 API_ASSERTIONS = {"expect_status", "expect_contract", "expect_json"}
 
+# Roles that wrap other elements: a page usually has one of each. expect_items compares one
+# text per matched element, so it must match the items inside them, not the container.
+CONTAINER_ROLES = {
+    "navigation",
+    "main",
+    "banner",
+    "contentinfo",
+    "region",
+    "status",
+    "list",
+    "table",
+}
+
 # Generic web-testing guidance only. Site-specific hints come from the target.
 BASE_PROMPT = """\
 You are a senior QA automation engineer. Translate ONE Gherkin scenario into a
@@ -171,6 +184,15 @@ def find_plan_problems(
     ):
         problems.append(
             f"unknown contracts at steps {unknown_contracts}; available: {contracts.names}"
+        )
+    if containers := [
+        a.step
+        for a in plan.actions
+        if a.action == "expect_items" and a.locator.role in CONTAINER_ROLES
+    ]:
+        problems.append(
+            "expect_items must locate each item (e.g. role=link within the container), "
+            f"not the container itself, at steps {containers}"
         )
     return problems
 

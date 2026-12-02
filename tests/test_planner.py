@@ -300,3 +300,22 @@ def test_retries_never_use_the_approved_plan(tmp_path):
     llm = FakeLLM(GOOD_PLAN)
     make_planner(llm, approved=store)({**initial_state(SCENARIO), "attempts": 1})
     assert len(llm.calls) == 1
+
+
+def test_expect_items_must_locate_the_items_not_their_container():
+    # Found while reviewing recorded plans: role=navigation compared the whole <nav> text,
+    # as ONE element, against five items. It would have failed forever, bug or no bug.
+    plan = TestPlan(
+        scenario_id="x",
+        actions=[
+            Goto(path="/", step=0),
+            ExpectItems(
+                locator=Locator(role="navigation"),
+                items=["Proyectos", "Taller"],
+                step=1,
+            ),
+        ],
+    )
+    assert any(
+        "not the container itself" in p for p in find_plan_problems(plan, SCENARIO)
+    )
