@@ -45,6 +45,15 @@ def _failure_kind(exc: Exception) -> str:
     return "error"
 
 
+def _summarize(exc: Exception, head: int = 150, tail: int = 350) -> str:
+    """Keep both ends of a long error: the cause is often at the END (e.g. the validation
+    error that follows a long LLM completion)."""
+    text = " ".join(str(exc).split())
+    if len(text) <= head + tail:
+        return text
+    return f"{text[:head]} … {text[-tail:]}"
+
+
 def _model_specs() -> list[str]:
     raw = os.getenv("LLM_MODELS", "")
     return [spec.strip() for spec in raw.split(",") if spec.strip()]
@@ -81,7 +90,7 @@ class ModelChain:
             try:
                 result = runnable.invoke(messages)
             except Exception as exc:  # noqa: BLE001 - any failure moves on to the next model
-                line = f"{spec}: {type(exc).__name__}: {str(exc)[:200]}"
+                line = f"{spec}: {type(exc).__name__}: {_summarize(exc)}"
                 failures.append((_failure_kind(exc), line))
                 continue
             self.last_model = spec

@@ -81,3 +81,17 @@ def test_a_transient_failure_is_not_daily_exhaustion(monkeypatch):
     with pytest.raises(LLMChainError) as info:
         get_llm().invoke("hi")
     assert not info.value.daily_quota_exhausted
+
+
+def test_long_errors_keep_their_cause(monkeypatch):
+    def long_failure(_):
+        raise RuntimeError(
+            "Failed to parse TestPlan from completion " + "x" * 2000 + " REAL CAUSE"
+        )
+
+    monkeypatch.setattr(llm_module, "_build", lambda spec: RunnableLambda(long_failure))
+    monkeypatch.setenv("LLM_MODELS", "fake:a")
+    with pytest.raises(LLMChainError) as info:
+        get_llm().invoke("hi")
+    assert "Failed to parse" in str(info.value)  # the head says what failed
+    assert "REAL CAUSE" in str(info.value)  # the tail says why
