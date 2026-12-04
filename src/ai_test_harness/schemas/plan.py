@@ -76,6 +76,7 @@ class Locator(BaseModel):
             data = {**data, "name": data["text"], "text": None}
         return data
 
+    @model_validator(mode="after")
     def _exactly_one_strategy(self):
         strategies = [s for s in (self.role, self.text, self.label, self.css) if s]
         if len(strategies) != 1:
