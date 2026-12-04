@@ -61,7 +61,21 @@ class Locator(BaseModel):
         None, description="Optional container to search inside"
     )
 
-    @model_validator(mode="after")
+    @model_validator(mode="before")
+    @classmethod
+    def _role_with_text_means_name(cls, data):
+        # A common LLM slip: {"role": "button", "text": "Consultar →"}. The intent is
+        # unambiguous (the accessible name), so it is normalized instead of failing the plan.
+        # Ambiguous mixes (e.g. role + css) still fail below.
+        if (
+            isinstance(data, dict)
+            and data.get("role")
+            and data.get("text")
+            and not data.get("name")
+        ):
+            data = {**data, "name": data["text"], "text": None}
+        return data
+
     def _exactly_one_strategy(self):
         strategies = [s for s in (self.role, self.text, self.label, self.css) if s]
         if len(strategies) != 1:

@@ -103,3 +103,14 @@ def test_api_calls_cannot_leave_the_site():
         path="/api/qso", params=[QueryParam(name="call", value=" LU3MRP ")], step=0
     )
     assert call.params[0].value == " LU3MRP "  # spaces are kept: the spec tests them
+
+
+def test_role_with_text_is_read_as_role_with_name():
+    # Real gpt-oss output for the "Consultar →" button.
+    locator = Locator.model_validate({"role": "button", "text": "Consultar →"})
+    assert (locator.role, locator.name, locator.text) == ("button", "Consultar →", None)
+
+
+def test_ambiguous_mixes_still_fail():
+    with pytest.raises(ValidationError, match="exactly one"):
+        Locator.model_validate({"role": "button", "css": "button.primary"})
