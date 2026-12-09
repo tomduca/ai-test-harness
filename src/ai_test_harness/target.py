@@ -20,6 +20,8 @@ class Target(BaseModel):
     base_url: str
     language: str = "English"
     planner_hints: list[str] = Field(default_factory=list)
+    # Before checking the page, wait while anything reports aria-busy="true" (still loading).
+    settle_timeout_ms: int = Field(20_000, ge=0)
     root: Path  # set by the loader: the target's folder
 
     @field_validator("base_url")

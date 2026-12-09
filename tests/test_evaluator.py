@@ -161,3 +161,10 @@ def test_an_unknown_contract_is_a_test_defect():
         evaluate(execution(passed("api_get"), failed("expect_contract", error))).outcome
         == "test_defect"
     )
+
+
+def test_a_page_that_never_finished_loading_is_a_product_bug():
+    error = 'the page is still busy (aria-busy="true") after 20 s'
+    verdict = evaluate(execution(passed(), failed("expect_text", error)))
+    assert verdict.outcome == "product_bug"
+    assert "never finished loading" in verdict.reason

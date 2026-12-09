@@ -15,6 +15,7 @@ from dotenv import load_dotenv
 from playwright.sync_api import ConsoleMessage, Page, expect, sync_playwright
 from playwright.sync_api import Error as PlaywrightError
 from playwright.sync_api import Locator as PlaywrightLocator
+from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 
 from ai_test_harness.contracts import ContractError, ContractSet
 from ai_test_harness.schemas.plan import Locator, TestPlan
@@ -37,6 +38,8 @@ BROKEN_IMAGES_JS = """
   .filter(img => (img.complete && img.naturalWidth === 0) || (!img.complete && img.loading !== 'lazy'))
   .map(img => img.currentSrc || img.src)
 """
+# The ARIA way for a page to say "still loading": nothing may report aria-busy="true".
+SETTLED_JS = "() => document.querySelectorAll('[aria-busy=\"true\"]').length === 0"
 
 
 def _match(value: str, exact: bool) -> str | re.Pattern:
@@ -115,11 +118,13 @@ class ActionRunner:
         base_url: str,
         timeout_ms: int,
         contracts: ContractSet | None = None,
+        settle_timeout_ms: int = 0,
     ):
         self.page = page
         self.base_url = base_url.rstrip("/")
         self.timeout = timeout_ms
         self.contracts = contracts
+        self.settle_timeout = settle_timeout_ms
         self.console_errors: list[str] = []
         self.api_calls: list[str] = []
         self.last_response: ApiResponse | None = None
@@ -144,26 +149,42 @@ class ActionRunner:
     def _fill(self, a):
         resolve(self.page, a.locator).fill(a.value)
 
+    def _settle(self) -> None:
+        """Wait until nothing reports aria-busy="true", so the check sees the final state."""
+        if self.settle_timeout <= 0:
+            return
+        try:
+            self.page.wait_for_function(SETTLED_JS, timeout=self.settle_timeout)
+        except PlaywrightTimeoutError as exc:
+            raise AssertionError(
+                f'the page is still busy (aria-busy="true") '
+                f"after {self.settle_timeout / 1000:g} s"
+            ) from exc
+
     def _expect_visible(self, a):
+        self._settle()
         expect(resolve(self.page, a.locator)).to_be_visible(timeout=self.timeout)
 
     def _expect_hidden(self, a):
+        self._settle()
         expect(resolve(self.page, a.locator)).to_be_hidden(timeout=self.timeout)
 
     def _expect_text(self, a):
+        self._settle()
         expect(resolve(self.page, a.locator)).to_contain_text(
             a.text, ignore_case=not a.locator.exact, timeout=self.timeout
+        )
+
+    def _expect_items(self, a):
+        # A list asserts count AND order: an extra or missing item fails.
+        self._settle()
+        expect(resolve(self.page, a.locator)).to_have_text(
+            a.items, ignore_case=not a.locator.exact, timeout=self.timeout
         )
 
     def _expect_url_path(self, a):
         pattern = re.compile("^" + re.escape(self.base_url + a.path) + r"([?#].*)?$")
         expect(self.page).to_have_url(pattern, timeout=self.timeout)
-
-    def _expect_items(self, a):
-        # A list asserts count AND order: an extra or missing item fails.
-        expect(resolve(self.page, a.locator)).to_have_text(
-            a.items, ignore_case=not a.locator.exact, timeout=self.timeout
-        )
 
     def _expect_no_console_errors(self, a):
         if self.console_errors:
@@ -268,6 +289,7 @@ def execute_plan(
     headless: bool = True,
     route: Callable | None = None,
     contracts: ContractSet | None = None,
+    settle_timeout_ms: int = 0,
 ) -> ExecutionResult:
     evidence_dir.mkdir(parents=True, exist_ok=True)
     results: list[ActionResult] = []
@@ -285,7 +307,9 @@ def execute_plan(
                 context.route("**/*", route)
             context.tracing.start(screenshots=True, snapshots=True)
             page = context.new_page()
-            runner = ActionRunner(page, base_url, timeout_ms, contracts)
+            runner = ActionRunner(
+                page, base_url, timeout_ms, contracts, settle_timeout_ms
+            )
 
             try:
                 blocked = False
@@ -355,6 +379,7 @@ def make_executor(
     run_id: str | None = None,
     timeout_ms: int | None = None,
     contracts: ContractSet | None = None,
+    settle_timeout_ms: int = 0,
 ) -> Callable[[ScenarioState], dict]:
     load_dotenv()
     base_url = base_url or os.getenv("BASE_URL", "https://www.lu2met.ar")
@@ -377,6 +402,7 @@ def make_executor(
             evidence_dir=evidence_dir,
             timeout_ms=timeout_ms,
             contracts=contracts,
+            settle_timeout_ms=settle_timeout_ms,
         )
         result.evidence.insert(0, str(plan_file))
         result_file = evidence_dir / "execution.json"

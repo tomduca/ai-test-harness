@@ -37,6 +37,8 @@ def classify_failure(result: ActionResult) -> tuple[Outcome, str]:
         return "infra_error", "the site could not be reached"
     if "strict mode violation" in error:
         return "test_defect", "the locator matched several elements"
+    if "still busy" in error:
+        return "product_bug", "the page never finished loading (aria-busy stayed true)"
     if any(marker in error for marker in PLAN_MARKERS):
         return "test_defect", "the plan checks something the response does not have"
     if result.action in LOCATOR_ACTIONS and (

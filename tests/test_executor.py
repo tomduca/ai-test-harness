@@ -43,6 +43,14 @@ PAGES = {
         '<input id="c" oninput="document.getElementById(\'s\').textContent = this.value">'
         '<p id="s" role="status"></p>'
     ),
+    "/slow/": html(
+        '<p id="r" role="status" aria-busy="true">Buscando en el log…</p>'
+        "<script>setTimeout(() => {"
+        "  const r = document.getElementById('r');"
+        "  r.textContent = '¡Listo!'; r.setAttribute('aria-busy', 'false');"
+        "}, 1500)</script>"
+    ),
+    "/stuck/": html('<p role="status" aria-busy="true">Buscando en el log…</p>'),
 }
 
 
@@ -57,10 +65,15 @@ def fake_site(route):
 MENU = Locator(role="link", within=Scope(role="navigation"))
 
 
-def run(tmp_path, *actions, route=fake_site):
+def run(tmp_path, *actions, route=fake_site, timeout_ms=1500, settle_timeout_ms=0):
     plan = TestPlan(scenario_id="fixture::scenario", actions=list(actions))
     return execute_plan(
-        plan, base_url=BASE, evidence_dir=tmp_path, timeout_ms=1500, route=route
+        plan,
+        base_url=BASE,
+        evidence_dir=tmp_path,
+        timeout_ms=timeout_ms,
+        route=route,
+        settle_timeout_ms=settle_timeout_ms,
     )
 
 
@@ -204,3 +217,31 @@ def test_expect_hidden_fails_when_the_element_is_visible(tmp_path):
         ExpectHidden(locator=Locator(role="heading", name="El taller"), step=1),
     )
     assert statuses(result) == ["passed", "failed"]
+
+
+SLOW_RESULT = [
+    Goto(path="/slow/", step=0),
+    ExpectText(locator=Locator(role="status"), text="¡Listo!", step=1),
+]
+
+
+def test_without_settling_a_slow_result_is_a_race(tmp_path):
+    # The real /log-check failure: the check ran while the page was still loading.
+    result = run(tmp_path, *SLOW_RESULT, timeout_ms=1000)
+    assert statuses(result) == ["passed", "failed"]
+
+
+def test_settling_waits_for_aria_busy_to_clear(tmp_path):
+    result = run(tmp_path, *SLOW_RESULT, timeout_ms=1000, settle_timeout_ms=5000)
+    assert result.passed, result.actions
+
+
+def test_a_page_that_never_settles_is_reported_as_such(tmp_path):
+    result = run(
+        tmp_path,
+        Goto(path="/stuck/", step=0),
+        ExpectText(locator=Locator(role="status"), text="¡Listo!", step=1),
+        settle_timeout_ms=1000,
+    )
+    assert statuses(result) == ["passed", "failed"]
+    assert "still busy" in result.actions[1].error

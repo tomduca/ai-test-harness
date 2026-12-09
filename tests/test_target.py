@@ -75,3 +75,10 @@ def test_the_real_lu2met_target_is_valid():
     target = load_target("lu2met")
     assert target.base_url == "https://www.lu2met.ar"
     assert (target.specs_dir / "navigation.feature").exists()
+
+
+def test_settle_timeout_has_a_default_and_can_be_set(tmp_path):
+    make_target(tmp_path, "a")
+    make_target(tmp_path, "b", settle_timeout_ms=5000)
+    assert load_target("a", tmp_path).settle_timeout_ms == 20_000
+    assert load_target("b", tmp_path).settle_timeout_ms == 5000

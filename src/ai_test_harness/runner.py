@@ -114,6 +114,7 @@ def run_specs(
         or target.base_url,  # BASE_URL: e.g. a staging site
         reports_dir=Path(os.getenv("REPORTS_DIR", "reports")) / target.name,
         contracts=contracts,
+        settle_timeout_ms=target.settle_timeout_ms,
     )
     store = PlanStore(target.plans_dir)
     planner = make_planner(
