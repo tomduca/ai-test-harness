@@ -1,0 +1,57 @@
+{
+  "scenario_id": "qso_lookup::an-invalid-callsign-shows-a-validation-message",
+  "scenario_hash": "32e3259a630b67cf",
+  "recorded_outcome": "pass",
+  "recorded_by": "llm:groq:openai/gpt-oss-120b",
+  "plan": {
+    "scenario_id": "qso_lookup::an-invalid-callsign-shows-a-validation-message",
+    "actions": [
+      {
+        "step": 0,
+        "action": "goto",
+        "path": "/log-check"
+      },
+      {
+        "step": 1,
+        "action": "fill",
+        "locator": {
+          "role": null,
+          "name": null,
+          "text": null,
+          "label": "Tu indicativo",
+          "css": null,
+          "exact": false,
+          "within": null
+        },
+        "value": "!!bad"
+      },
+      {
+        "step": 1,
+        "action": "click",
+        "locator": {
+          "role": "button",
+          "name": "Consultar →",
+          "text": null,
+          "label": null,
+          "css": null,
+          "exact": false,
+          "within": null
+        }
+      },
+      {
+        "step": 2,
+        "action": "expect_text",
+        "locator": {
+          "role": "status",
+          "name": null,
+          "text": null,
+          "label": null,
+          "css": null,
+          "exact": false,
+          "within": null
+        },
+        "text": "Eso no parece un indicativo."
+      }
+    ]
+  }
+}

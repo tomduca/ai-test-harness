@@ -1,0 +1,82 @@
+{
+  "scenario_id": "qso_lookup::looking-up-a-station-from-the-log-shows-its-qsos",
+  "scenario_hash": "bfc5563cae2e1dd4",
+  "recorded_outcome": "pass",
+  "recorded_by": "llm:groq:openai/gpt-oss-120b",
+  "plan": {
+    "scenario_id": "qso_lookup::looking-up-a-station-from-the-log-shows-its-qsos",
+    "actions": [
+      {
+        "step": 0,
+        "action": "goto",
+        "path": "/log-check"
+      },
+      {
+        "step": 1,
+        "action": "fill",
+        "locator": {
+          "role": null,
+          "name": null,
+          "text": null,
+          "label": "Tu indicativo",
+          "css": null,
+          "exact": false,
+          "within": null
+        },
+        "value": "LU3MRP"
+      },
+      {
+        "step": 1,
+        "action": "click",
+        "locator": {
+          "role": "button",
+          "name": "Consultar →",
+          "text": null,
+          "label": null,
+          "css": null,
+          "exact": false,
+          "within": null
+        }
+      },
+      {
+        "step": 2,
+        "action": "expect_text",
+        "locator": {
+          "role": "status",
+          "name": null,
+          "text": null,
+          "label": null,
+          "css": null,
+          "exact": false,
+          "within": null
+        },
+        "text": "¡Sí!"
+      },
+      {
+        "step": 3,
+        "action": "expect_items",
+        "locator": {
+          "role": "columnheader",
+          "name": null,
+          "text": null,
+          "label": null,
+          "css": null,
+          "exact": false,
+          "within": {
+            "role": "table",
+            "name": null
+          }
+        },
+        "items": [
+          "Fecha",
+          "UTC",
+          "Banda",
+          "Modo",
+          "LoTW",
+          "Logueado como",
+          "QSL"
+        ]
+      }
+    ]
+  }
+}
