@@ -55,7 +55,11 @@ Running log of design decisions, known limitations and findings. The README summ
   hash of their scenario (a spec change makes them stale) but not to the prompt: what a human
   approved does not depend on the LLM. They may cover product_bug scenarios, which the cache
   never does.
-  
+  - **Assertions wait for a signal, not for time.** Before page checks the executor waits until
+  nothing reports `aria-busy="true"` (per-target `settle_timeout_ms`, default 20 s). Functional
+  correctness and performance are separate concerns: a response-time budget, if needed, belongs
+  in its own scenario with an explicit number.
+
 ## Known limitations
 
 - A removed element and a wrong locator look the same ("no elements"): classified as
@@ -93,3 +97,7 @@ Running log of design decisions, known limitations and findings. The README summ
   `error` field then failed, was classified as test_defect and won over the real product bug.
   Fixed by making expect_status a gate. Deterministic rules judge failures one by one and miss
   cause-effect chains: a core motivation for the LLM-as-judge stage.
+  - First plan review: a recorded plan for the English menu checked the <nav> container as one
+  element against five items, so it would fail forever (a permanent false product_bug that
+  happened to coincide with a real bug). Fixed by hand in review, and turned into a planner rule.
+  Human review caught what schema, semantic rules and the evaluator could not.
