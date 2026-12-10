@@ -95,7 +95,7 @@ Feature: QSO lookup
     Given I am on the QSO lookup page "/log-check"
     When I enter "LU3MRP" in the "Tu indicativo" field and press the "Consultar →" button
     Then the result message contains "¡Sí!"
-    And the results table has exactly the columns "Fecha", "Banda", "Modo", "LoTW" and "Logueado como"
+    And the results table has exactly the columns "Fecha", "UTC", "Banda", "Modo", "LoTW", "Logueado como" and "QSL"
 
   @ui
   Scenario: Looking up a station that is not in the log says so
