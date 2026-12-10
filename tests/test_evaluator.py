@@ -1,4 +1,5 @@
 # Reuses the fake site from the executor tests (same folder, so pytest can import it).
+import pytest
 from test_executor import MENU, run
 
 from ai_test_harness.nodes.evaluator import evaluate
@@ -124,11 +125,25 @@ def test_real_unreachable_site_is_an_infra_error(tmp_path):
     assert evaluate(result).outcome == "infra_error"
 
 
-def test_api_network_failure_is_an_infra_error():
-    error = "apiRequestContext.get: getaddrinfo ENOTFOUND www.lu2met.ar"
-    assert (
-        evaluate(execution(failed("api_get", error, step=0))).outcome == "infra_error"
-    )
+NETWORK_ERRORS = [
+    "getaddrinfo ENOTFOUND www.lu2met.ar",
+    "getaddrinfo EAI_AGAIN www.lu2met.ar",  # transient DNS failure, seen on a CI runner
+    "connect ECONNREFUSED 144.126.143.28:443",
+    "read ECONNRESET",
+    "Timeout 15000ms exceeded.",
+]
+
+
+@pytest.mark.parametrize("error", NETWORK_ERRORS)
+def test_api_network_failure_is_an_infra_error(error):
+    failure = failed("api_get", f"APIRequestContext.get: {error}", step=0)
+    assert evaluate(execution(failure)).outcome == "infra_error"
+
+
+@pytest.mark.parametrize("error", [*NETWORK_ERRORS, "net::ERR_CONNECTION_REFUSED"])
+def test_page_network_failure_is_an_infra_error(error):
+    failure = failed("goto", f"Page.goto: {error}", step=0)
+    assert evaluate(execution(failure)).outcome == "infra_error"
 
 
 def test_api_assertion_without_a_call_is_a_test_defect():

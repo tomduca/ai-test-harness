@@ -17,7 +17,16 @@ NOT_FOUND_MARKERS = (
     "resolved to 0 elements",
     "Actual value: []",
 )
-NETWORK_MARKERS = ("net::ERR_", "ENOTFOUND", "ECONNREFUSED", "ECONNRESET", "Timeout")
+NETWORK_MARKERS = (
+    "net::ERR_",
+    "getaddrinfo",  # any DNS failure from Node: ENOTFOUND, EAI_AGAIN, ...
+    "ENOTFOUND",
+    "EAI_AGAIN",
+    "ECONNREFUSED",
+    "ECONNRESET",
+    "Timeout",
+)
+
 # The plan asked for something that does not exist: the test is wrong, not the site.
 PLAN_MARKERS = (
     "api_get must come first",
