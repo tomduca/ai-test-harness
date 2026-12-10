@@ -70,6 +70,17 @@ Running log of design decisions, known limitations and findings. The README summ
 - LLM plans are not deterministic: the same scenario can get different locators on different runs. Each attempt's plan.json is kept as evidence.
 - Free-tier rate limits: runs are paced client-side (`LLM_REQUESTS_PER_MINUTE`). Results can vary
   between runs when providers are saturated; such failures are reported as `infra_error`.
+  - Semantic plan validation checks that every step is covered, not that the step's quoted
+  values appear in the plan. A plan recorded against an outdated spec still reported `pass`;
+  human review caught it. Candidate rule: every quoted value in a step must appear in the
+  arguments of that step's actions.
+  - **No pre-flight check.** When the target is down, every scenario runs until it times out:
+  28 scenarios took about 10 minutes to report one outage. Candidate: probe the target
+  (`GET /api/health` or the base URL) before running, and stop with "target unreachable"
+  (exit code 2) when it does not answer.
+- **Error classification depends on known error strings.** Network failures are recognized by
+  markers in the error text (`net::ERR_`, `getaddrinfo`, `ECONNREFUSED`, ...). A new failure
+  shape falls back to "unclassified product_bug" until its marker is added.
 
 ## Findings on the system under test
 
@@ -84,6 +95,15 @@ Running log of design decisions, known limitations and findings. The README summ
   does not affect this repo, which uses `pull_request`.
   - The API accepts `333AAAZZZ` as a callsign (200, not found) while the UI rejects it: the API
   validation is looser than the UI's.
+  - Spec drift caught by the harness: /log-check gained "UTC" and "QSL" columns. The author did
+  not remember making the change; the harness reported it as a product_bug and a human decided
+  whether it was a regression or the new expected behavior. The UTC column also contradicted the
+  page's own privacy statement ("no time is exposed").
+  - Spec drift caught by the harness (2026-12): the QSL card service added "UTC" and "QSL"
+  columns to /log-check and `time_utc`/`rst_sent` to the API. The UI scenario and the contract
+  scenarios (`additionalProperties: false`) both reported it as product_bug; a human decided it
+  was intended, and the spec and the contract (v0.3.0) were updated. The author did not
+  remember making the change.
 
 ## Bugs found in the harness itself
 
@@ -101,3 +121,16 @@ Running log of design decisions, known limitations and findings. The README summ
   element against five items, so it would fail forever (a permanent false product_bug that
   happened to coincide with a real bug). Fixed by hand in review, and turned into a planner rule.
   Human review caught what schema, semantic rules and the evaluator could not.
+  - Race on async UI results: /log-check sometimes takes several seconds, so 5 s assertions ran
+  while the region was still `aria-busy`. Recorded as a product_bug (3/3 with the same approved
+  plan) and as a test_defect (the results table "did not exist" yet). Rejected in plan review;
+  fixed by waiting for the ARIA busy state to clear.
+- **A site outage was reported as 17 product bugs (2026-12-10).** The site went down during a
+  CI run: the runner got transient DNS failures (`getaddrinfo EAI_AGAIN`) and the browser got
+  timeouts. Browser failures were classified as infra_error, but the API ones fell through to
+  "unclassified product_bug": the network markers covered `ENOTFOUND` and `ECONNREFUSED`, not
+  `EAI_AGAIN`. The report read "17 new bugs" when there was a single outage. The fallback worked
+  as designed (unknown → flagged for human review), and the review found the gap. Fixed by
+  matching `getaddrinfo` (any DNS failure) and `EAI_AGAIN`; every network marker now has a
+  parametrized test for both page and API failures. The red phase was confirmed afterwards by
+  removing the fix temporarily (a manual mutation check).
