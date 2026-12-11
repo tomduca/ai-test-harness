@@ -82,3 +82,14 @@ def test_settle_timeout_has_a_default_and_can_be_set(tmp_path):
     make_target(tmp_path, "b", settle_timeout_ms=5000)
     assert load_target("a", tmp_path).settle_timeout_ms == 20_000
     assert load_target("b", tmp_path).settle_timeout_ms == 5000
+
+
+from ai_test_harness.target import Target
+
+
+def test_preflight_path_defaults_to_the_home_page():
+    assert Target.model_fields["preflight_path"].default == "/"
+
+
+def test_lu2met_probes_its_health_endpoint():
+    assert load_target("lu2met").preflight_path == "/api/health"

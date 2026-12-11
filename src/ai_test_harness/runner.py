@@ -97,6 +97,11 @@ def run_scenarios(
     return finals
 
 
+def base_url_for(target: Target) -> str:
+    """The URL to test: $BASE_URL (e.g. a staging site) or the target's own."""
+    return os.getenv("BASE_URL") or target.base_url
+
+
 def run_specs(
     target: Target, only: str | None = None, record: bool = False
 ) -> list[dict]:
@@ -110,8 +115,7 @@ def run_specs(
         ContractSet.load(target.openapi_path) if target.openapi_path.exists() else None
     )
     executor = make_executor(
-        base_url=os.getenv("BASE_URL")
-        or target.base_url,  # BASE_URL: e.g. a staging site
+        base_url=base_url_for(target),
         reports_dir=Path(os.getenv("REPORTS_DIR", "reports")) / target.name,
         contracts=contracts,
         settle_timeout_ms=target.settle_timeout_ms,

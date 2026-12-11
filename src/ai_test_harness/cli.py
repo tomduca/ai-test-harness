@@ -1,14 +1,22 @@
 """Command-line interface: ai-test-harness <command> [options]."""
 
 import argparse
+import os
 import sys
 
-from ai_test_harness.runner import run_specs, write_github_summary
+from ai_test_harness.preflight import check_target
+from ai_test_harness.runner import base_url_for, run_specs, write_github_summary
 from ai_test_harness.specs_loader import SpecError, load_specs
 from ai_test_harness.target import TargetError, available_targets, load_target
 
 OUTCOMES = ("pass", "product_bug", "test_defect", "infra_error")
 TARGET_HELP = "target name (default: $HARNESS_TARGET, or the only target available)"
+
+# Exit codes: CI and scripts rely on them.
+EXIT_PASS = 0
+EXIT_FINDINGS = 1
+EXIT_USAGE = 2  # usage/configuration error, like argparse itself
+EXIT_UNREACHABLE = 3  # the pre-flight probe got no usable answer from the target
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -30,6 +38,11 @@ def build_parser() -> argparse.ArgumentParser:
         "--record",
         action="store_true",
         help="write passing / product_bug plans to the target's plans/ (commit them to approve)",
+    )
+    run.add_argument(
+        "--skip-preflight",
+        action="store_true",
+        help="do not probe the target before running",
     )
 
     scenarios = commands.add_parser(
@@ -60,6 +73,27 @@ def _print_results(finals: list[dict]) -> None:
     )
 
 
+def _append_to_github_summary(markdown: str) -> None:
+    path = os.getenv("GITHUB_STEP_SUMMARY")
+    if path:
+        with open(path, "a", encoding="utf-8") as summary:
+            summary.write(markdown + "\n")
+
+
+def _preflight(target) -> bool:
+    url = base_url_for(target).rstrip("/") + target.preflight_path
+    result = check_target(url)
+    if result.ok:
+        return True
+    message = f"{result.url} did not answer after {result.attempts} attempts ({result.detail})"
+    print(f"error: target unreachable: {message}", file=sys.stderr)
+    _append_to_github_summary(
+        f"## ai-test-harness · {target.name}\n\n"
+        f"**Target unreachable**: {message}. No scenarios were run."
+    )
+    return False
+
+
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     try:
@@ -67,20 +101,27 @@ def main(argv: list[str] | None = None) -> int:
             for name in available_targets():
                 target = load_target(name)
                 print(f"{target.name:16} {target.base_url}")
-            return 0
+            return EXIT_PASS
 
         target = load_target(args.target)
         if args.command == "scenarios":
             for scenario in load_specs(target.specs_dir):
                 print(scenario.id)
-            return 0
+            return EXIT_PASS
+
+        if not args.skip_preflight and not _preflight(target):
+            return EXIT_UNREACHABLE
 
         finals = run_specs(target, only=args.only or None, record=args.record)
     except (TargetError, SpecError) as exc:
         print(f"error: {exc}", file=sys.stderr)
-        return 2  # usage/configuration error, like argparse itself
+        return EXIT_USAGE
 
     _print_results(finals)
     write_github_summary(finals, title=f"ai-test-harness · {target.name}")
     # Non-zero exit code when anything did not pass: CI relies on this.
-    return 0 if all(f["verdict"].outcome == "pass" for f in finals) else 1
+    return (
+        EXIT_PASS
+        if all(f["verdict"].outcome == "pass" for f in finals)
+        else EXIT_FINDINGS
+    )

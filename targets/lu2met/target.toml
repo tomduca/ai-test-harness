@@ -10,3 +10,5 @@ planner_hints = [
 ]
 # Async results (e.g. /log-check) can take several seconds: wait for aria-busy to clear.
 settle_timeout_ms = 20000
+
+preflight_path = "/api/health"

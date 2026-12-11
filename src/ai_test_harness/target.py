@@ -22,6 +22,11 @@ class Target(BaseModel):
     planner_hints: list[str] = Field(default_factory=list)
     # Before checking the page, wait while anything reports aria-busy="true" (still loading).
     settle_timeout_ms: int = Field(20_000, ge=0)
+    preflight_path: str = Field(
+        default="/",
+        pattern=r"^/\S*$",
+        description="Probed before a run to check the target is up; relative to base_url.",
+    )
     root: Path  # set by the loader: the target's folder
 
     @field_validator("base_url")
