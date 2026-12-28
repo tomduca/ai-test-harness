@@ -76,3 +76,33 @@ def test_skip_preflight_does_not_probe(monkeypatch):
     monkeypatch.setattr(cli, "write_github_summary", lambda finals, title: None)
 
     assert cli.main(["run", "--target", "lu2met", "--skip-preflight"]) == 0
+
+
+def test_a_filter_that_matches_nothing_is_a_usage_error(monkeypatch, capsys):
+    monkeypatch.setattr(cli, "check_target", _must_not_run)
+    monkeypatch.setattr(cli, "run_specs", _must_not_run)
+
+    assert cli.main(["run", "--target", "lu2met", "--only", "no-such-scenario"]) == 2
+    assert "no scenarios match --only 'no-such-scenario'" in capsys.readouterr().err
+
+
+def test_a_filter_that_matches_is_passed_to_the_run(monkeypatch):
+    seen = []
+
+    def fake_run_specs(target, only=None, record=False):
+        seen.append(only)
+        return []
+
+    monkeypatch.setattr(cli, "run_specs", fake_run_specs)
+    monkeypatch.setattr(cli, "write_github_summary", lambda finals, title: None)
+
+    args = [
+        "run",
+        "--target",
+        "lu2met",
+        "--only",
+        "kept-up-to-date",
+        "--skip-preflight",
+    ]
+    assert cli.main(args) == 0
+    assert seen == ["kept-up-to-date"]

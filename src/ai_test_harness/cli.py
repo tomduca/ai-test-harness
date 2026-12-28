@@ -5,7 +5,12 @@ import os
 import sys
 
 from ai_test_harness.preflight import check_target
-from ai_test_harness.runner import base_url_for, run_specs, write_github_summary
+from ai_test_harness.runner import (
+    base_url_for,
+    run_specs,
+    select_scenarios,
+    write_github_summary,
+)
 from ai_test_harness.specs_loader import SpecError, load_specs
 from ai_test_harness.target import TargetError, available_targets, load_target
 
@@ -108,6 +113,13 @@ def main(argv: list[str] | None = None) -> int:
             for scenario in load_specs(target.specs_dir):
                 print(scenario.id)
             return EXIT_PASS
+
+        if not select_scenarios(target, args.only or None):
+            what = (
+                f"match --only '{args.only}'" if args.only else f"in {target.specs_dir}"
+            )
+            print(f"error: no scenarios {what}", file=sys.stderr)
+            return EXIT_USAGE
 
         if not args.skip_preflight and not _preflight(target):
             return EXIT_UNREACHABLE

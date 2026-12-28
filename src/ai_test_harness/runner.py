@@ -102,6 +102,11 @@ def base_url_for(target: Target) -> str:
     return os.getenv("BASE_URL") or target.base_url
 
 
+def select_scenarios(target: Target, only: str | None = None) -> list:
+    """The target's scenarios whose id contains `only` (all of them when it is empty)."""
+    return [s for s in load_specs(target.specs_dir) if not only or only in s.id]
+
+
 def run_specs(
     target: Target, only: str | None = None, record: bool = False
 ) -> list[dict]:
@@ -125,7 +130,7 @@ def run_specs(
         cache=cache, target=target, contracts=contracts, approved=store
     )
     graph = build_graph(planner, executor, evaluator)
-    scenarios = [s for s in load_specs(target.specs_dir) if not only or only in s.id]
+    scenarios = select_scenarios(target, only)
     # Default 60 s: Groq's tokens-per-minute window resets every minute.
     delay = float(os.getenv("INFRA_RETRY_DELAY_S", "60"))
     return run_scenarios(
