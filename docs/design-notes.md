@@ -70,6 +70,12 @@ Running log of design decisions, known limitations and findings. The README summ
   instead of reporting one outage as 28 failures (about 10 minutes became about 20 seconds).
 - **Explicit exit codes.** 0 all pass, 1 findings, 2 usage or configuration error, 3 target
   unreachable. A run that selects no scenarios is a usage error (2): an empty run is never green.
+- **Plans must use the scenario's literal values.** Every quoted value and data table cell of a
+  step must appear in that step's actions (case-insensitive), and an `expect_items` must list
+  exactly the step's values, in order. Containment alone would not have caught the real case:
+  a plan checked the site's 7 columns while the outdated spec listed 5, so all 5 were present.
+  A prototype run against the 28 approved plans found no false positives before the rule was
+  written, and the suite now checks every approved plan against every planner rule.
 
 ## Known limitations
 
@@ -81,10 +87,6 @@ Running log of design decisions, known limitations and findings. The README summ
   runs. Each attempt's plan.json is kept as evidence; approved plans remove the variation.
 - Free-tier rate limits: runs are paced client-side (`LLM_REQUESTS_PER_MINUTE`). Results can vary
   between runs when providers are saturated; such failures are reported as `infra_error`.
-- Semantic plan validation checks that every step is covered, not that the step's quoted values
-  appear in the plan. A plan recorded against an outdated spec still reported `pass`; human
-  review caught it. Candidate rule: every quoted value in a step must appear in the arguments of
-  that step's actions.
 - **Error classification depends on known error strings.** Network failures are recognized by
   markers in the error text (`net::ERR_`, `getaddrinfo`, `ECONNREFUSED`, ...). A new failure
   shape falls back to "unclassified product_bug" until its marker is added.
