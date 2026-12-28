@@ -2,7 +2,8 @@
 
 import hashlib
 import json
-from collections.abc import Callable
+import re
+from collections.abc import Callable, Iterator
 
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from langchain_core.runnables import Runnable
@@ -12,7 +13,7 @@ from ai_test_harness.contracts import ContractSet
 from ai_test_harness.llm import get_llm
 from ai_test_harness.plan_cache import PlanCache
 from ai_test_harness.schemas.plan import TestPlan
-from ai_test_harness.schemas.scenario import Scenario
+from ai_test_harness.schemas.scenario import Scenario, Step
 from ai_test_harness.state import ScenarioState
 from ai_test_harness.target import Target
 
@@ -49,6 +50,9 @@ CONTAINER_ROLES = {
     "list",
     "table",
 }
+
+# A quoted text in a step: the literal value the scenario commits to.
+QUOTED = re.compile(r'"([^"]*)"')
 
 # Generic web-testing guidance only. Site-specific hints come from the target.
 BASE_PROMPT = """\
@@ -118,6 +122,57 @@ def planner_fingerprint(target: Target | None = None) -> str:
         + api_reference(target)
     )
     return hashlib.sha256(material.encode()).hexdigest()
+
+
+def expected_values(step: Step) -> list[str]:
+    """The literal values a step commits to: its quoted texts and its data table cells."""
+    values = QUOTED.findall(step.text)
+    for row in step.data_table or []:
+        values.extend(row)
+    return values
+
+
+def _strings(value: object) -> Iterator[str]:
+    """Every string inside an action's arguments (locators, values, items, params...)."""
+    if isinstance(value, str):
+        yield value
+    elif isinstance(value, dict):
+        for item in value.values():
+            yield from _strings(item)
+    elif isinstance(value, list):
+        for item in value:
+            yield from _strings(item)
+
+
+def literal_value_problems(plan: TestPlan, scenario: Scenario) -> list[str]:
+    """The plan must use the scenario's literal values, and lists must match them exactly.
+
+    Found in review: a plan recorded against an outdated spec checked the site's 7 real
+    columns while the spec listed 5. It passed, and every value of the spec was in the plan:
+    only an exact comparison of the list shows that it checked something else.
+    """
+    problems = []
+    for index, step in enumerate(scenario.steps):
+        values = expected_values(step)
+        actions = [a for a in plan.actions if a.step == index]
+        if not values or not actions:  # uncovered steps are reported by another rule
+            continue
+        used = {s.casefold() for a in actions for s in _strings(a.model_dump())}
+        if missing := [v for v in values if v.casefold() not in used]:
+            problems.append(
+                f"step {index} quotes {missing} but no action of that step uses them: "
+                "use the literal values of the scenario"
+            )
+        wanted = [v.casefold() for v in values]
+        if any(
+            a.action == "expect_items" and [i.casefold() for i in a.items] != wanted
+            for a in actions
+        ):
+            problems.append(
+                f"expect_items at step {index} must list exactly the step's values, "
+                f"in order: {values}"
+            )
+    return problems
 
 
 def find_plan_problems(
@@ -194,6 +249,7 @@ def find_plan_problems(
             "expect_items must locate each item (e.g. role=link within the container), "
             f"not the container itself, at steps {containers}"
         )
+    problems += literal_value_problems(plan, scenario)
     return problems
 
 

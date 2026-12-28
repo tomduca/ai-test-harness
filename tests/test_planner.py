@@ -20,14 +20,16 @@ from ai_test_harness.schemas.plan import (
     ExpectStatus,
     ExpectText,
     ExpectVisible,
+    Fill,
     Goto,
     Locator,
     TestPlan,
 )
 from ai_test_harness.schemas.results import Verdict
 from ai_test_harness.schemas.scenario import Scenario, Step
+from ai_test_harness.specs_loader import load_specs
 from ai_test_harness.state import initial_state
-from ai_test_harness.target import Target
+from ai_test_harness.target import Target, load_target
 
 SCENARIO = Scenario(
     id="navigation::menu",
@@ -115,7 +117,7 @@ def test_retry_prompt_includes_the_evaluator_feedback():
 
 def test_click_only_outcome_is_a_problem():
     problems = find_plan_problems(CLICK_ONLY_PLAN, SCENARIO)
-    assert problems == ["outcome steps must be verified with expect_* actions: [1]"]
+    assert "outcome steps must be verified with expect_* actions: [1]" in problems
 
 
 def test_uncovered_steps_trigger_a_self_correction():
@@ -148,7 +150,9 @@ def test_single_target_locators_need_a_name():
         actions=[
             Click(locator=Locator(role="link"), step=0),
             ExpectVisible(locator=Locator(role="heading"), step=1),
-            ExpectItems(locator=Locator(role="link"), items=["Proyectos"], step=1),
+            ExpectItems(
+                locator=Locator(role="link"), items=["Proyectos", "Taller"], step=1
+            ),
         ],
     )
     problems = find_plan_problems(vague, SCENARIO)
@@ -165,7 +169,7 @@ def test_unnamed_unique_regions_are_allowed():
             ExpectText(locator=Locator(role="status"), text="¡Sí!", step=1),
         ],
     )
-    assert find_plan_problems(plan, SCENARIO) == []
+    assert not any("role + name" in p for p in find_plan_problems(plan, SCENARIO))
 
 
 def test_api_assertions_need_a_previous_api_get():
@@ -319,3 +323,90 @@ def test_expect_items_must_locate_the_items_not_their_container():
     assert any(
         "not the container itself" in p for p in find_plan_problems(plan, SCENARIO)
     )
+
+
+LOOKUP = Scenario(
+    id="qso_lookup::lookup",
+    feature="QSO lookup",
+    name="Lookup",
+    uri="qso_lookup.feature",
+    steps=[
+        Step(type="Context", text='I am on the QSO lookup page "/log-check"'),
+        Step(type="Action", text='I enter "LU3MRP" in the "Tu indicativo" field'),
+        Step(
+            type="Outcome",
+            text='the results table has exactly the columns "Fecha", "UTC" and "QSL"',
+        ),
+    ],
+)
+
+
+def lookup_plan(
+    fill_value="LU3MRP", label="Tu indicativo", columns=("Fecha", "UTC", "QSL")
+):
+    return TestPlan(
+        scenario_id="x",
+        actions=[
+            Goto(path="/log-check", step=0),
+            Fill(locator=Locator(label=label), value=fill_value, step=1),
+            ExpectItems(
+                locator=Locator(role="columnheader"), items=list(columns), step=2
+            ),
+        ],
+    )
+
+
+def test_a_plan_that_uses_the_literal_values_has_no_problems():
+    assert find_plan_problems(lookup_plan(), LOOKUP) == []
+
+
+def test_a_quoted_value_the_plan_ignores_is_a_problem():
+    problems = find_plan_problems(lookup_plan(fill_value="LU1MAW"), LOOKUP)
+    assert any("step 1 quotes ['LU3MRP']" in p for p in problems)
+
+
+def test_quoted_values_match_case_insensitively():
+    # The executor matches names case-insensitively: the rule agrees with it.
+    assert find_plan_problems(lookup_plan(label="tu indicativo"), LOOKUP) == []
+
+
+def test_expect_items_with_extra_items_is_a_problem():
+    # The real case: the spec listed fewer columns than the site, and the plan checked the
+    # site's columns. Every value of the spec was in the plan; only the exact list differs.
+    plan = lookup_plan(columns=("Fecha", "UTC", "Banda", "QSL"))
+    problems = find_plan_problems(plan, LOOKUP)
+    assert any("expect_items at step 2 must list exactly" in p for p in problems)
+
+
+def test_expect_items_in_another_order_is_a_problem():
+    plan = lookup_plan(columns=("UTC", "Fecha", "QSL"))
+    problems = find_plan_problems(plan, LOOKUP)
+    assert any("expect_items at step 2 must list exactly" in p for p in problems)
+
+
+def test_data_table_cells_are_literal_values_too():
+    plan = TestPlan(
+        scenario_id="x",
+        actions=[
+            Goto(path="/", step=0),
+            ExpectItems(locator=Locator(role="link"), items=["Proyectos"], step=1),
+        ],
+    )
+    problems = find_plan_problems(plan, SCENARIO)
+    assert any("step 1 quotes ['Taller']" in p for p in problems)
+
+
+LU2MET = load_target("lu2met")
+
+
+@pytest.mark.parametrize(
+    "scenario", load_specs(LU2MET.specs_dir), ids=lambda scenario: scenario.id
+)
+def test_approved_plans_meet_every_planner_rule(scenario):
+    # Approved plans were reviewed by a human: a rule that rejects one is a false positive.
+    # It also keeps specs and approved plans in step: edit a scenario, re-record its plan.
+    plan, warning = PlanStore(LU2MET.plans_dir).get(scenario)
+    assert warning is None, warning
+    assert plan is not None, f"{scenario.id} has no approved plan"
+    contracts = ContractSet.load(LU2MET.openapi_path)
+    assert find_plan_problems(plan, scenario, contracts) == []
