@@ -245,3 +245,21 @@ def test_a_page_that_never_settles_is_reported_as_such(tmp_path):
     )
     assert statuses(result) == ["passed", "failed"]
     assert "still busy" in result.actions[1].error
+
+
+def test_the_final_page_is_kept_as_an_aria_snapshot(tmp_path):
+    result = run(tmp_path, Goto(path="/", step=0))
+    assert "- navigation:" in result.aria_snapshot
+    assert '- link "Proyectos"' in result.aria_snapshot
+    aria = tmp_path / "aria.yaml"
+    assert aria.read_text(encoding="utf-8") == result.aria_snapshot
+    assert str(aria) in result.evidence
+
+
+def test_the_aria_snapshot_shows_the_page_as_it_was_when_a_check_failed(tmp_path):
+    # What the judge needs to tell a wrong locator from a removed element: the real page.
+    missing = Click(locator=Locator(role="link", name="Mapa"), step=1)
+    result = run(tmp_path, Goto(path="/", step=0), missing)
+    assert not result.passed
+    assert '- link "Taller"' in result.aria_snapshot
+    assert "Mapa" not in result.aria_snapshot

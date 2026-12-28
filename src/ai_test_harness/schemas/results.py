@@ -27,6 +27,9 @@ class ExecutionResult(BaseModel):
     console_errors: list[str] = Field(default_factory=list)
     api_calls: list[str] = Field(default_factory=list)  # "GET <url> -> <status>"
     evidence: list[str] = Field(default_factory=list)  # screenshot / trace paths
+    # The final page as an ARIA tree (roles and names, as YAML): the same vocabulary as the
+    # plan's locators, readable by any LLM. Evidence for the judge.
+    aria_snapshot: str | None = None
 
 
 class Verdict(BaseModel):

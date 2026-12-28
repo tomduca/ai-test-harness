@@ -296,6 +296,7 @@ def execute_plan(
     evidence: list[str] = []
     console_errors: list[str] = []
     api_calls: list[str] = []
+    aria_snapshot: str | None = None
 
     try:
         with sync_playwright() as p:
@@ -343,6 +344,13 @@ def execute_plan(
                     )
             finally:
                 # Evidence is collected whatever happened above.
+                aria = evidence_dir / "aria.yaml"
+                with suppress(PlaywrightError):
+                    aria_snapshot = page.locator("body").aria_snapshot(
+                        timeout=timeout_ms
+                    )
+                    aria.write_text(aria_snapshot, encoding="utf-8")
+                    evidence.append(str(aria))
                 screenshot = evidence_dir / "final.png"
                 with suppress(PlaywrightError):
                     page.screenshot(path=screenshot, full_page=True)
@@ -361,6 +369,7 @@ def execute_plan(
             error=f"infrastructure: {_clean(exc)}",
             api_calls=api_calls,
             evidence=evidence,
+            aria_snapshot=aria_snapshot,
         )
 
     return ExecutionResult(
@@ -370,6 +379,7 @@ def execute_plan(
         console_errors=console_errors,
         api_calls=api_calls,
         evidence=evidence,
+        aria_snapshot=aria_snapshot,
     )
 
 
