@@ -1,0 +1,124 @@
+{
+  "name": "browser-closed-mid-run",
+  "source": "hand-made",
+  "description": "The browser process died after the page loaded. Nothing in the message points to the site or to the test; the rules call it unclassified.",
+  "expected": "infra_error",
+  "scenario": {
+    "id": "judge::lookup-found",
+    "feature": "QSO lookup",
+    "name": "lookup-found",
+    "uri": "judge.feature",
+    "tags": [],
+    "steps": [
+      {
+        "type": "Context",
+        "text": "I am on the QSO lookup page \"/log-check\"",
+        "data_table": null
+      },
+      {
+        "type": "Action",
+        "text": "I enter \"LU3MRP\" in the \"Tu indicativo\" field and press \"Consultar →\"",
+        "data_table": null
+      },
+      {
+        "type": "Outcome",
+        "text": "the result message contains \"¡Sí!\"",
+        "data_table": null
+      }
+    ]
+  },
+  "plan": {
+    "scenario_id": "judge::lookup-found",
+    "actions": [
+      {
+        "step": 0,
+        "action": "goto",
+        "path": "/log-check"
+      },
+      {
+        "step": 1,
+        "action": "fill",
+        "locator": {
+          "role": null,
+          "name": null,
+          "text": null,
+          "label": "Tu indicativo",
+          "css": null,
+          "exact": false,
+          "within": null
+        },
+        "value": "LU3MRP"
+      },
+      {
+        "step": 1,
+        "action": "click",
+        "locator": {
+          "role": "button",
+          "name": "Consultar →",
+          "text": null,
+          "label": null,
+          "css": null,
+          "exact": false,
+          "within": null
+        }
+      },
+      {
+        "step": 2,
+        "action": "expect_text",
+        "locator": {
+          "role": "status",
+          "name": null,
+          "text": null,
+          "label": null,
+          "css": null,
+          "exact": false,
+          "within": null
+        },
+        "text": "¡Sí!"
+      }
+    ]
+  },
+  "execution": {
+    "scenario_id": "judge::lookup-found",
+    "passed": false,
+    "actions": [
+      {
+        "index": 0,
+        "step": 0,
+        "action": "goto",
+        "status": "passed",
+        "error": null,
+        "duration_ms": 0
+      },
+      {
+        "index": 1,
+        "step": 1,
+        "action": "fill",
+        "status": "failed",
+        "error": "Locator.fill: Target page, context or browser has been closed",
+        "duration_ms": 0
+      },
+      {
+        "index": 2,
+        "step": 1,
+        "action": "click",
+        "status": "skipped",
+        "error": null,
+        "duration_ms": 0
+      },
+      {
+        "index": 3,
+        "step": 2,
+        "action": "expect_text",
+        "status": "skipped",
+        "error": null,
+        "duration_ms": 0
+      }
+    ],
+    "error": null,
+    "console_errors": [],
+    "api_calls": [],
+    "evidence": [],
+    "aria_snapshot": null
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "name": "en-link-as-a-button",
+  "source": "synthetic",
+  "description": "The spec says the EN language LINK; the plan looks for a button. The page has the link: the plan used the wrong role.",
+  "expected": "test_defect",
+  "scenario": {
+    "id": "judge::switch-to-english",
+    "feature": "Main navigation",
+    "name": "switch-to-english",
+    "uri": "judge.feature",
+    "tags": [],
+    "steps": [
+      {
+        "type": "Context",
+        "text": "I am on the home page",
+        "data_table": null
+      },
+      {
+        "type": "Action",
+        "text": "I select the \"EN\" language link",
+        "data_table": null
+      },
+      {
+        "type": "Outcome",
+        "text": "the URL path is \"/en/\"",
+        "data_table": null
+      }
+    ]
+  },
+  "plan": {
+    "scenario_id": "judge::switch-to-english",
+    "actions": [
+      {
+        "step": 0,
+        "action": "goto",
+        "path": "/"
+      },
+      {
+        "step": 1,
+        "action": "click",
+        "locator": {
+          "role": "button",
+          "name": "EN",
+          "text": null,
+          "label": null,
+          "css": null,
+          "exact": false,
+          "within": null
+        }
+      }
+    ]
+  },
+  "execution": {
+    "scenario_id": "judge::switch-to-english",
+    "passed": false,
+    "actions": [
+      {
+        "index": 0,
+        "step": 0,
+        "action": "goto",
+        "status": "passed",
+        "error": null,
+        "duration_ms": 204
+      },
+      {
+        "index": 1,
+        "step": 1,
+        "action": "click",
+        "status": "failed",
+        "error": "Locator.click: Timeout 1500ms exceeded.\nCall log:\n  - waiting for get_by_role(\"button\", name=re.compile(r\"^\\s*EN\\s*$\", re.IGNORECASE))",
+        "duration_ms": 1508
+      }
+    ],
+    "error": null,
+    "console_errors": [],
+    "api_calls": [],
+    "evidence": [],
+    "aria_snapshot": "- banner:\n  - navigation \"Secciones\":\n    - link \"Proyectos\":\n      - /url: \"#0\"\n    - link \"En el aire\":\n      - /url: \"#1\"\n    - link \"QSOs\":\n      - /url: \"#2\"\n    - link \"Taller\":\n      - /url: \"#3\"\n    - link \"Directorio\":\n      - /url: \"#4\"\n  - link \"EN\":\n    - /url: /en/\n- main:\n  - heading \"Del banco de trabajo\" [level=2]\n  - heading \"El taller\" [level=2]"
+  }
+}

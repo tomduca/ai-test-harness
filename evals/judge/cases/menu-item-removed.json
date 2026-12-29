@@ -1,0 +1,104 @@
+{
+  "name": "menu-item-removed",
+  "source": "synthetic",
+  "description": "The spec expects a Taller menu item; the menu has no Taller link. A removed element, reported by the rules as a wrong locator.",
+  "expected": "product_bug",
+  "scenario": {
+    "id": "judge::select-taller",
+    "feature": "Main navigation",
+    "name": "select-taller",
+    "uri": "judge.feature",
+    "tags": [],
+    "steps": [
+      {
+        "type": "Context",
+        "text": "I am on the home page",
+        "data_table": null
+      },
+      {
+        "type": "Action",
+        "text": "I select the \"Taller\" menu item",
+        "data_table": null
+      },
+      {
+        "type": "Outcome",
+        "text": "I see content titled \"El taller\"",
+        "data_table": null
+      }
+    ]
+  },
+  "plan": {
+    "scenario_id": "judge::select-taller",
+    "actions": [
+      {
+        "step": 0,
+        "action": "goto",
+        "path": "/"
+      },
+      {
+        "step": 1,
+        "action": "click",
+        "locator": {
+          "role": "link",
+          "name": "Taller",
+          "text": null,
+          "label": null,
+          "css": null,
+          "exact": false,
+          "within": {
+            "role": "navigation",
+            "name": null
+          }
+        }
+      },
+      {
+        "step": 2,
+        "action": "expect_visible",
+        "locator": {
+          "role": "heading",
+          "name": "El taller",
+          "text": null,
+          "label": null,
+          "css": null,
+          "exact": false,
+          "within": null
+        }
+      }
+    ]
+  },
+  "execution": {
+    "scenario_id": "judge::select-taller",
+    "passed": false,
+    "actions": [
+      {
+        "index": 0,
+        "step": 0,
+        "action": "goto",
+        "status": "passed",
+        "error": null,
+        "duration_ms": 93
+      },
+      {
+        "index": 1,
+        "step": 1,
+        "action": "click",
+        "status": "failed",
+        "error": "Locator.click: Timeout 1500ms exceeded.\nCall log:\n  - waiting for get_by_role(\"navigation\").get_by_role(\"link\", name=re.compile(r\"^\\s*Taller\\s*$\", re.IGNORECASE))",
+        "duration_ms": 1515
+      },
+      {
+        "index": 2,
+        "step": 2,
+        "action": "expect_visible",
+        "status": "skipped",
+        "error": null,
+        "duration_ms": 0
+      }
+    ],
+    "error": null,
+    "console_errors": [],
+    "api_calls": [],
+    "evidence": [],
+    "aria_snapshot": "- banner:\n  - navigation \"Secciones\":\n    - link \"Proyectos\":\n      - /url: \"#0\"\n    - link \"En el aire\":\n      - /url: \"#1\"\n    - link \"QSOs\":\n      - /url: \"#2\"\n    - link \"Directorio\":\n      - /url: \"#3\"\n  - link \"EN\":\n    - /url: /en/\n- main:\n  - heading \"Del banco de trabajo\" [level=2]\n  - heading \"El taller\" [level=2]"
+  }
+}

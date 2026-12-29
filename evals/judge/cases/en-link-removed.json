@@ -1,0 +1,80 @@
+{
+  "name": "en-link-removed",
+  "source": "synthetic",
+  "description": "The same plan without the wrong scope, but the page has no EN link anywhere: the site lost its language switch. The error message is the same as in the scope case.",
+  "expected": "product_bug",
+  "scenario": {
+    "id": "judge::switch-to-english",
+    "feature": "Main navigation",
+    "name": "switch-to-english",
+    "uri": "judge.feature",
+    "tags": [],
+    "steps": [
+      {
+        "type": "Context",
+        "text": "I am on the home page",
+        "data_table": null
+      },
+      {
+        "type": "Action",
+        "text": "I select the \"EN\" language link",
+        "data_table": null
+      },
+      {
+        "type": "Outcome",
+        "text": "the URL path is \"/en/\"",
+        "data_table": null
+      }
+    ]
+  },
+  "plan": {
+    "scenario_id": "judge::switch-to-english",
+    "actions": [
+      {
+        "step": 0,
+        "action": "goto",
+        "path": "/"
+      },
+      {
+        "step": 1,
+        "action": "click",
+        "locator": {
+          "role": "link",
+          "name": "EN",
+          "text": null,
+          "label": null,
+          "css": null,
+          "exact": false,
+          "within": null
+        }
+      }
+    ]
+  },
+  "execution": {
+    "scenario_id": "judge::switch-to-english",
+    "passed": false,
+    "actions": [
+      {
+        "index": 0,
+        "step": 0,
+        "action": "goto",
+        "status": "passed",
+        "error": null,
+        "duration_ms": 99
+      },
+      {
+        "index": 1,
+        "step": 1,
+        "action": "click",
+        "status": "failed",
+        "error": "Locator.click: Timeout 1500ms exceeded.\nCall log:\n  - waiting for get_by_role(\"link\", name=re.compile(r\"^\\s*EN\\s*$\", re.IGNORECASE))",
+        "duration_ms": 1510
+      }
+    ],
+    "error": null,
+    "console_errors": [],
+    "api_calls": [],
+    "evidence": [],
+    "aria_snapshot": "- banner:\n  - navigation \"Secciones\":\n    - link \"Proyectos\":\n      - /url: \"#0\"\n    - link \"En el aire\":\n      - /url: \"#1\"\n    - link \"QSOs\":\n      - /url: \"#2\"\n    - link \"Taller\":\n      - /url: \"#3\"\n    - link \"Directorio\":\n      - /url: \"#4\"\n- main:\n  - heading \"Del banco de trabajo\" [level=2]\n  - heading \"El taller\" [level=2]"
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "name": "real-extra-menu-item",
+  "source": "real",
+  "description": "Control case on the live site: the redundant Mapa item.",
+  "expected": "product_bug",
+  "scenario": {
+    "id": "judge::exact-menu",
+    "feature": "Main navigation",
+    "name": "exact-menu",
+    "uri": "judge.feature",
+    "tags": [],
+    "steps": [
+      {
+        "type": "Context",
+        "text": "I am on the home page",
+        "data_table": null
+      },
+      {
+        "type": "Outcome",
+        "text": "the main menu contains exactly these items: Proyectos, En el aire, QSOs, Taller, Directorio",
+        "data_table": null
+      }
+    ]
+  },
+  "plan": {
+    "scenario_id": "judge::exact-menu",
+    "actions": [
+      {
+        "step": 0,
+        "action": "goto",
+        "path": "/"
+      },
+      {
+        "step": 1,
+        "action": "expect_items",
+        "locator": {
+          "role": "link",
+          "name": null,
+          "text": null,
+          "label": null,
+          "css": null,
+          "exact": false,
+          "within": {
+            "role": "navigation",
+            "name": null
+          }
+        },
+        "items": [
+          "Proyectos",
+          "En el aire",
+          "QSOs",
+          "Taller",
+          "Directorio"
+        ]
+      }
+    ]
+  },
+  "execution": {
+    "scenario_id": "judge::exact-menu",
+    "passed": false,
+    "actions": [
+      {
+        "index": 0,
+        "step": 0,
+        "action": "goto",
+        "status": "passed",
+        "error": null,
+        "duration_ms": 5924
+      },
+      {
+        "index": 1,
+        "step": 1,
+        "action": "expect_items",
+        "status": "failed",
+        "error": "Locator expected to have text '['Proyectos', 'En el aire', 'QSOs', 'Taller', 'Directorio']'\nActual value: ['Proyectos', 'En el aire', 'Mapa', 'QSOs', 'Taller', 'Directorio'] \nCall log:\n  - Expect \"to_have_text\" get_by_role(\"navigation\").get_by_role(\"link\") with timeout 5000ms\n  - waiting for get_by_role(\"navigation\").get_by_role(\"link\")\n    13 × locator resolved to 6 elements",
+        "duration_ms": 5330
+      }
+    ],
+    "error": null,
+    "console_errors": [],
+    "api_calls": [],
+    "evidence": [],
+    "aria_snapshot": "- banner:\n  - text: LU2MET GRID FF57oc UTC 16:34Z\n  - navigation \"Secciones\":\n    - link \"Proyectos\":\n      - /url: \"#banco\"\n    - link \"En el aire\":\n      - /url: \"#aire\"\n    - link \"Mapa\":\n      - /url: \"#mapa\"\n    - link \"QSOs\":\n      - /url: \"#qsos\"\n    - link \"Taller\":\n      - /url: \"#taller\"\n    - link \"Directorio\":\n      - /url: \"#directorio\"\n  - link \"EN\":\n    - /url: /en/\n- banner:\n  - text: Radioaficionado · Mendoza · Argentina FF57oc\n  - heading \"LU2MET\" [level=1]\n  - paragraph: Tomás Duca\n  - paragraph: Software de radio hecho en el shack. Herramientas que armé porque las necesitaba en mi estación, y que dejo abiertas para quien le sirvan.\n  - table \"Confirmación de QSO\":\n    - rowgroup:\n      - row \"To radio Fecha UTC Banda Modo RST\":\n        - columnheader \"To radio\"\n        - columnheader \"Fecha\"\n        - columnheader \"UTC\"\n        - columnheader \"Banda\"\n        - columnheader \"Modo\"\n        - columnheader \"RST\"\n    - rowgroup:\n      - row \"Vos 29 DIC 26 1634 www HTTP 59\":\n        - cell \"Vos\"\n        - cell \"29 DIC 26\"\n        - cell \"1634\"\n        - cell \"www\"\n        - cell \"HTTP\"\n        - cell \"59\"\n  - paragraph: PSE QSL TNX · 73\n- main:\n  - text: §1\n  - heading \"Del banco de trabajo\" [level=2]\n  - paragraph: Tres proyectos, todos en GitHub. Acá cuento qué hace cada uno; cómo instalarlo y usarlo está en su repositorio.\n  - article:\n    - text: 01 QSO-MAP\n    - heading \"Mapa de QSOs\" [level=3]\n    - paragraph: Todos tus contactos en un mapa del mundo, con la línea de círculo máximo desde tu QTH hasta cada corresponsal.\n    - paragraph: Baja el log de LoTW una vez por día, ubica cada QSO por su grid y lo pinta según la banda. Hay una vista por modo (fonía, CW, RTTY, FT8/FT4 y confirmados) y cada punto muestra fecha, frecuencia, entidad y referencias POTA/SOTA. Como QRZ.com no deja correr scripts en el perfil, genera además un mapa estático pensado para ponerlo ahí, y una imagen que se actualiza sola para un README de GitHub.\n    - paragraph: \"Una sola instalación puede servir a varias estaciones, por ejemplo a los socios de un radio club: el administrador invita con un código y cada estación se suma con su propia cuenta de LoTW. Los QSOs sin grid se completan solos y los grids que no corresponden a la entidad DXCC se descartan, para que ningún contacto aparezca en el país equivocado.\"\n    - paragraph: \"Para el club hay además un ranking: cuántas entidades DXCC tiene confirmadas en LoTW cada socio, con todos los modos juntos (como el DXCC Mixed) o por fonía, CW, RTTY y FT8/FT4, y también por banda. Las entidades eliminadas se muestran aparte, sin sumar a la posición, y cada indicativo abre el mapa DXCC de esa estación. Es una tabla simple, en castellano o en inglés, que se embebe en la web del club o en QRZ.com. El administrador la activa, le pone el título y puede dejar afuera a quien no quiera figurar.\"\n    - term: Fuente\n    - definition: LoTW\n    - term: Vistas\n    - definition: SSB · CW · RTTY · FT8/FT4 · QSL\n    - term: Salidas\n    - definition: Web interactiva · QRZ.com · GitHub\n    - term: Ranking\n    - definition: DXCC en LoTW · por modo y banda\n    - term: Hosting\n    - definition: PHP compartido, sin base de datos\n    - term: Licencia\n    - definition: MIT\n    - link \"Repositorio →\":\n      - /url: https://github.com/tomduca/qsomap\n    - link \"Ver mi mapa en vivo →\":\n      - /url: /map\n    - link \"Ranking demo →\":\n      - /url: /qsomap/ranking.php\n    - figure \"Fig. 1 — Mapa SSB de LU2MET, se actualiza todos los días.\":\n      - 'link \"Mapa de los QSOs en SSB de LU2MET: líneas desde Argentina hacia cada contacto, de color según la banda.\"':\n        - /url: /map\n        - 'img \"Mapa de los QSOs en SSB de LU2MET: líneas desde Argentina hacia cada contacto, de color según la banda.\"'\n      - text: Fig. 1 — Mapa SSB de LU2MET, se actualiza todos los días.\n    - 'figure \"Fig. 2 — Ranking demo: cambiá modo y banda acá mismo; cada indicativo abre su mapa en otra pestaña. Abrir aparte ↗\"':\n      - iframe\n      - text: \"Fig. 2 — Ranking demo: cambiá modo y banda acá mismo; cada indicativo abre su mapa en otra pestaña.\"\n      - link \"Abrir aparte ↗\":\n        - /url: /qsomap/ranking.php\n  - article:\n    - text: 02 NR-1\n    - heading \"Filtro de ruido para HF\" [level=3]\n    - paragraph: Saca el ruido de fondo del audio de recepción en tiempo real, para escuchar la señal y no el soplido de la banda.\n    - paragraph: \"Es una aplicación de escritorio que se pone entre el receptor y los auriculares. Toma el audio, le aplica un pasabanda para SSB o CW y después reducción de ruido espectral: MMSE, OM-LSA o las dos en serie. El núcleo de procesamiento está escrito en Rust para que no se corte el audio.\"\n    - paragraph: \"Está pensada para usarla mientras se opera: al pasar a transmisión silencia la salida y congela la estimación de ruido, así no aprende del silencio, y vuelve suave al soltar el PTT. Tiene medidores de nivel que avisan si la entrada recorta, incluso cuando la placa de audio recorta y después baja el volumen, y graba la sesión sin interrumpir el audio.\"\n    - term: Plataformas\n    - definition: macOS · Windows · Linux (exp.)\n    - term: Filtros\n    - definition: Pasabanda SSB/CW · MMSE · OM-LSA\n    - term: Audio\n    - definition: 48 kHz · mute en TX · grabación\n    - term: Núcleo\n    - definition: Rust + Python / Qt\n    - term: Licencia\n    - definition: GPL-3.0\n    - link \"Repositorio →\":\n      - /url: https://github.com/tomduca/lu2met-nr\n    - link \"Descargas →\":\n      - /url: https://github.com/tomduca/lu2met-nr/releases\n    - figure \"Fig. 3 — Ventana principal en macOS.\":\n      - img \"Ventana principal del filtro LU2MET NR en macOS, con medidores de nivel y controles de los filtros.\"\n      - text: Fig. 3 — Ventana principal en macOS.\n  - article:\n    - text: 03 WL-SYNC\n    - heading \"Wavelog sync\" [level=3]\n    - paragraph: Llevás el log en Wavelog y los QSOs llegan solos a QRZ.com y a LogDeArgentina.\n    - paragraph: \"Revisa cada contacto nuevo antes de mandarlo (indicativo, zonas y, para corresponsales argentinos, la provincia) y sube a cada destino solo lo que le falta. Si un destino falla, lo reintenta en la próxima corrida sin duplicar en el otro. Los QSOs incompletos no se pierden: quedan esperando hasta que los completes en Wavelog.\"\n    - paragraph: \"Después corrige en QRZ los grids y counties que no coinciden con los del corresponsal, que son los que dejan QSOs como not eligible en los awards Grid Squared y United States Counties. Funciona con la cuenta gratuita de QRZ, que no tiene API de logbook: lo hace manejando la web como lo harías vos.\"\n    - term: Origen\n    - definition: Wavelog (API)\n    - term: Destinos\n    - definition: QRZ.com · LogDeArgentina\n    - term: Corrige\n    - definition: Grid Squared · US Counties\n    - term: Corre en\n    - definition: macOS · Linux · Windows\n    - term: Licencia\n    - definition: MIT\n    - link \"Repositorio →\":\n      - /url: https://github.com/tomduca/wavelog-sync\n    - 'figure \"Diagrama: Wavelog envía a QRZ.com y a LogDeArgentina; QRZ recibe correcciones de grid y county.\"': Fig. 4 — Qué va a dónde.\n  - text: §2\n  - heading \"En el aire\" [level=2]\n  - paragraph: \"El mapa de todos mis QSOs, por modo. Debajo, mi log en Clublog en vivo: el tablero con entidades y bandas trabajadas, y el stream de los últimos contactos a medida que se suben.\"\n  - heading \"Mapa de QSOs · por modo\" [level=3]\n  - tablist \"Modos del mapa\":\n    - tab \"SSB\" [selected]\n    - tab \"CW\"\n    - tab \"RTTY\"\n    - tab \"FT8/FT4\"\n    - tab \"Confirmados\"\n    - link \"Pantalla completa ↗\":\n      - /url: /qsomap/map-ssb.html\n  - iframe\n  - heading \"Clublog · en vivo\" [level=3]\n  - tablist \"Vistas de Clublog\":\n    - tab \"DX Dashboard\" [selected]\n    - tab \"Live stream\"\n    - link \"Abrir en Clublog ↗\":\n      - /url: https://clublog.org/dx-dash/lu2met\n  - iframe\n  - text: §3\n  - heading \"Consulta nuestros QSOs\" [level=2]\n  - paragraph: ¿Hicimos un contacto? Escribí tu indicativo y te muestro en qué fechas te tengo en el log, en qué banda y modo, y si ya está confirmado en LoTW. De cada QSO confirmado en LoTW podés bajarte la QSL, armada en tu navegador. Sale del mismo log que alimenta el mapa, que se actualiza todos los días.\n  - text: To radio LU2MET · Consulta de log QRZ? Tu indicativo\n  - textbox \"Tu indicativo\":\n    - /placeholder: N0CALL\n  - text: Banda\n  - combobox \"Banda\":\n    - option \"Todas\" [selected]\n    - option \"160m\"\n    - option \"80m\"\n    - option \"60m\"\n    - option \"40m\"\n    - option \"30m\"\n    - option \"20m\"\n    - option \"17m\"\n    - option \"15m\"\n    - option \"12m\"\n    - option \"10m\"\n    - option \"6m\"\n    - option \"2m\"\n    - option \"70cm\"\n  - button \"Consultar →\"\n  - paragraph: Log al 29 DIC 2026 · 4.935 QSOs\n  - term: Datos\n  - definition: Fecha · UTC · banda · modo · RST · LoTW\n  - term: QSL\n  - definition: JPG 14×9 cm, se arma en tu navegador\n  - term: API\n  - definition:\n    - code: GET /api/qso?call=\n    - text: · JSON\n  - term: Página\n  - definition:\n    - link \"lu2met.ar/log-check\":\n      - /url: /log-check/\n  - text: §4\n  - heading \"El taller\" [level=2]\n  - paragraph: \"No todo es software. También reparo y mantengo mi Kenwood TS-120S, y llevo una bitácora técnica de cada falla: el síntoma, cómo se midió, qué se descartó y qué la resolvió. Es parte de mi camino en la radio tanto como el código.\"\n  - figure \"Fig. 5 — Panel frontal del TS-120S.\":\n    - img \"Panel frontal del Kenwood TS-120S encendido, con el display en 28.490,0 y el dial iluminado; abajo se ve el conector SMA de la salida de FI.\"\n    - text: Fig. 5 — Panel frontal del TS-120S.\n  - text: KENWOOD TS-120S Transceptor HF · FI 8,83 MHz\n  - term: Estado\n  - definition: TX y RX en todas las bandas\n  - term: Instrumental\n  - definition: Multímetro · SDR · sondas propias\n  - term: Referencia\n  - definition: Manual de servicio · WB4KDI\n  - link \"Bitácora completa →\":\n    - /url: https://github.com/tomduca/kenwood_ts-120s\n  - 'figure \"Fig. 6 — El panadapter de la fase 3 en marcha: la FI del TS-120S en el RTL-SDR, en tiempo real.\"':\n    - iframe\n    - text: \"Fig. 6 — El panadapter de la fase 3 en marcha: la FI del TS-120S en el RTL-SDR, en tiempo real.\"\n  - table \"Bitácora de taller\":\n    - caption: Bitácora de taller\n    - rowgroup:\n      - row \"Fecha Síntoma Causa y arreglo\":\n        - columnheader \"Fecha\"\n        - columnheader \"Síntoma\"\n        - columnheader \"Causa y arreglo\"\n    - rowgroup:\n      - row \"Fase 1 Chirrido y oscilación en TX en 20, 15 y 10 m, cada vez peor. Soldadura fisurada en el coaxial de la unidad de relés a la de RF, diodo D8 con fuga inversa y otra soldadura fisurada en la unidad de filtros. Boletines de servicio SB-816, SB-832 y SB-844 aplicados.\":\n        - cell \"Fase 1\"\n        - cell \"Chirrido y oscilación en TX en 20, 15 y 10 m, cada vez peor.\"\n        - cell \"Soldadura fisurada en el coaxial de la unidad de relés a la de RF, diodo D8 con fuga inversa y otra soldadura fisurada en la unidad de filtros. Boletines de servicio SB-816, SB-832 y SB-844 aplicados.\"\n      - row \"Fase 2 Diodos degradados, electrolíticos vencidos, relés con contactos carbonizados. Recap de seis unidades, diodos medidos uno por uno fuera del circuito y relés japoneses sellados nuevos. Dos transistores reemplazados tras un corto accidental en la línea AVB.\":\n        - cell \"Fase 2\"\n        - cell \"Diodos degradados, electrolíticos vencidos, relés con contactos carbonizados.\"\n        - cell \"Recap de seis unidades, diodos medidos uno por uno fuera del circuito y relés japoneses sellados nuevos. Dos transistores reemplazados tras un corto accidental en la línea AVB.\"\n      - 'row \"Fase 3 Mejora: panadapter con la FI de 8,83 MHz. Un RTL-SDR Blog V4 toma la FI a través de un buffer de 9 V que adapta impedancia y aísla la línea. Sin buffer el S-meter caía unas 2 unidades S en 40 m; con el buffer, menos de una. En TX no satura y sirve como monitor de modulación.\"':\n        - cell \"Fase 3\"\n        - 'cell \"Mejora: panadapter con la FI de 8,83 MHz.\"'\n        - cell \"Un RTL-SDR Blog V4 toma la FI a través de un buffer de 9 V que adapta impedancia y aísla la línea. Sin buffer el S-meter caía unas 2 unidades S en 40 m; con el buffer, menos de una. En TX no satura y sirve como monitor de modulación.\"\n      - 'row \"17 oct 2026 Sin TX en SSB ni CW, de un día para el otro. RX perfecto. Siguiendo la señal con el SDR contra el diagrama de niveles del manual, etapa por etapa: una astilla de estaño puenteaba colector y emisor de Q7 en la unidad de RF.\"':\n        - cell \"17 oct 2026\"\n        - cell \"Sin TX en SSB ni CW, de un día para el otro. RX perfecto.\"\n        - 'cell \"Siguiendo la señal con el SDR contra el diagrama de niveles del manual, etapa por etapa: una astilla de estaño puenteaba colector y emisor de Q7 en la unidad de RF.\"'\n      - row \"1 nov 2026 S-meter bajo en las bandas altas. Filtros pasabanda de RF probados y descartados; la clave fue ajustar T6 en la unidad de FI y reajustar el span del S-meter.\":\n        - cell \"1 nov 2026\"\n        - cell \"S-meter bajo en las bandas altas.\"\n        - cell \"Filtros pasabanda de RF probados y descartados; la clave fue ajustar T6 en la unidad de FI y reajustar el span del S-meter.\"\n  - text: §5\n  - heading \"Directorio\" [level=2]\n  - paragraph: Dónde más encontrarme.\n  - list:\n    - listitem:\n      - link \"QRZ.com Perfil, QTH y mapa de contactos lu2met.ar/qrz ↗\":\n        - /url: /qrz\n    - listitem:\n      - link \"Clublog · DX Dashboard Entidades, bandas y estadísticas del log lu2met.ar/dash ↗\":\n        - /url: /dash\n    - listitem:\n      - link \"Clublog · Live stream Los QSOs a medida que entran al log lu2met.ar/live ↗\":\n        - /url: /live\n    - listitem:\n      - link \"Mapa de QSOs Mi mapa interactivo, por modo lu2met.ar/map ↗\":\n        - /url: /map\n    - listitem:\n      - link \"Consulta de QSOs ¿Estás en mi log? Fechas, bandas y LoTW lu2met.ar/log-check ↗\":\n        - /url: /log-check/\n    - listitem:\n      - link \"Bitácora TS-120S Reparaciones, mediciones y pendientes github.com/tomduca/kenwood_ts-120s ↗\":\n        - /url: https://github.com/tomduca/kenwood_ts-120s\n    - listitem:\n      - link \"GitHub El código de todo lo de arriba github.com/tomduca ↗\":\n        - /url: https://github.com/tomduca\n- contentinfo: 73 & DX de LU2MET FF57oc · Mendoza · Argentina"
+  }
+}

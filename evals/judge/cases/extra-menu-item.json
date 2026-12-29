@@ -1,0 +1,85 @@
+{
+  "name": "extra-menu-item",
+  "source": "synthetic",
+  "description": "Control case: the menu has an extra Mapa item. The rules already get it right.",
+  "expected": "product_bug",
+  "scenario": {
+    "id": "judge::exact-menu",
+    "feature": "Main navigation",
+    "name": "exact-menu",
+    "uri": "judge.feature",
+    "tags": [],
+    "steps": [
+      {
+        "type": "Context",
+        "text": "I am on the home page",
+        "data_table": null
+      },
+      {
+        "type": "Outcome",
+        "text": "the main menu contains exactly these items: Proyectos, En el aire, QSOs, Taller, Directorio",
+        "data_table": null
+      }
+    ]
+  },
+  "plan": {
+    "scenario_id": "judge::exact-menu",
+    "actions": [
+      {
+        "step": 0,
+        "action": "goto",
+        "path": "/"
+      },
+      {
+        "step": 1,
+        "action": "expect_items",
+        "locator": {
+          "role": "link",
+          "name": null,
+          "text": null,
+          "label": null,
+          "css": null,
+          "exact": false,
+          "within": {
+            "role": "navigation",
+            "name": null
+          }
+        },
+        "items": [
+          "Proyectos",
+          "En el aire",
+          "QSOs",
+          "Taller",
+          "Directorio"
+        ]
+      }
+    ]
+  },
+  "execution": {
+    "scenario_id": "judge::exact-menu",
+    "passed": false,
+    "actions": [
+      {
+        "index": 0,
+        "step": 0,
+        "action": "goto",
+        "status": "passed",
+        "error": null,
+        "duration_ms": 104
+      },
+      {
+        "index": 1,
+        "step": 1,
+        "action": "expect_items",
+        "status": "failed",
+        "error": "Locator expected to have text '['Proyectos', 'En el aire', 'QSOs', 'Taller', 'Directorio']'\nActual value: ['Proyectos', 'En el aire', 'Mapa', 'QSOs', 'Taller', 'Directorio'] \nCall log:\n  - Expect \"to_have_text\" get_by_role(\"navigation\").get_by_role(\"link\") with timeout 1500ms\n  - waiting for get_by_role(\"navigation\").get_by_role(\"link\")\n    16 × locator resolved to 6 elements",
+        "duration_ms": 1573
+      }
+    ],
+    "error": null,
+    "console_errors": [],
+    "api_calls": [],
+    "evidence": [],
+    "aria_snapshot": "- banner:\n  - navigation \"Secciones\":\n    - link \"Proyectos\":\n      - /url: \"#0\"\n    - link \"En el aire\":\n      - /url: \"#1\"\n    - link \"Mapa\":\n      - /url: \"#2\"\n    - link \"QSOs\":\n      - /url: \"#3\"\n    - link \"Taller\":\n      - /url: \"#4\"\n    - link \"Directorio\":\n      - /url: \"#5\"\n  - link \"EN\":\n    - /url: /en/\n- main:\n  - heading \"Del banco de trabajo\" [level=2]\n  - heading \"El taller\" [level=2]"
+  }
+}
